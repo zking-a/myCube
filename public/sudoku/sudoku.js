@@ -2271,6 +2271,9 @@ function bindKeyboardEvents() {
       }
     }
     if (finished) return;
+    /* 输入控件内不劫持按键：房间码/昵称输入框必须能打数字与退格 */
+    const target = e.target;
+    if (target && target.closest && target.closest("input, textarea, select")) return;
     const key = e.key;
 
     /* 数字键 1-9 → 填数 */

@@ -138,6 +138,8 @@ function loadSaved() {
   }
 }
 
+let aiTimer = null;
+
 function saveState() {
   if (IS_ONLINE) return;
   if (state.finished) {
@@ -355,12 +357,12 @@ function isAiTurn() {
   return MODE === 'ai' && state.turn === CONFIG.aiColor;
 }
 
-function placeStone(r, c, player) {
+function placeStone(r, c, player, byAi) {
   if (!isInside(r, c) || state.finished) return false;
   if (board[r][c] !== EMPTY) return false;
   previewMove = null;
   board[r][c] = player;
-  state.history.push({ r: r, c: c, player: player, t: Date.now() });
+  state.history.push({ r: r, c: c, player: player, t: Date.now(), byAi: !!byAi });
   state.moveNumber += 1;
   state.lastMove = { r: r, c: c, player: player };
   const isWin = checkWin(r, c, player);
@@ -438,20 +440,25 @@ function canPlayNow() {
 }
 
 function scheduleAiMove() {
+  cancelAiMove();
   const delay = Math.floor(CONFIG.aiThinkDelayMin + Math.random() * (CONFIG.aiThinkDelayMax - CONFIG.aiThinkDelayMin));
   setHint('AI 思考中……');
-  setTimeout(function () {
+  aiTimer = setTimeout(function () {
+    aiTimer = null;
     if (!isAiTurn() || state.finished) return;
     const move = chooseAiMove();
     if (!move) {
       setHint('AI 暂无可下位置');
       return;
     }
-    placeStone(move.r, move.c, CONFIG.aiColor);
+    placeStone(move.r, move.c, CONFIG.aiColor, true);
     if (!state.finished) {
       setHint('你的回合，点击空位');
     }
   }, delay);
+}
+function cancelAiMove() {
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
 }
 
 function chooseAiMove() {
@@ -609,25 +616,32 @@ function evalPoint(r, c, color) {
 }
 
 function undo() {
-  if (!state.history.length) {
-    setHint('没有可悔棋的内容');
-    return;
+  // 悔棋要连退：若上一手是 AI 下的，再退一手把玩家的棋也还回去，
+  // 否则退完立刻触发 AI 重下，玩家自己的棋永远退不掉。
+  for (let step = 0; step < 2; step++) {
+    if (!state.history.length) break;
+    const last = state.history.pop();
+    board[last.r][last.c] = EMPTY;
+    if (step === 0 && last.byAi) {
+      // 连退 AI 这一手，让玩家的上一手重新变成"可悔"的最后落子
+      continue;
+    }
+    break;
   }
-  const last = state.history.pop();
-  board[last.r][last.c] = EMPTY;
   state.moveNumber = Math.max(0, state.moveNumber - 1);
-  state.turn = last.player;
+  // 人机悔棋的语义是“回到玩家重下”：连退后无论 history 末尾是谁，回合都必须归玩家。
+  // 否则当末尾恰好是 AI 的一手时 turn 会落在 AI，而 undo 不会重新调度 AI，
+  // 双方都无法落子造成死局。悔棋按钮仅人机模式可用，故直接归 humanColor 恒定正确。
+  state.turn = CONFIG.humanColor;
   state.lastMove = state.history.length ? state.history[state.history.length - 1] : null;
   state.winner = 0;
   state.finished = false;
   state.winnerLine = null;
   previewMove = null;
+  cancelAiMove();
   setHint('已悔棋');
   saveState();
   renderBoard();
-  if (isAiTurn()) {
-    scheduleAiMove();
-  }
 }
 
 function hideResultOverlay() {

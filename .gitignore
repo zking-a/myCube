@@ -8,3 +8,9 @@ __pycache__/
 /models/*.jsonl
 /models/checkers-live.json
 /.workbuddy/*
+
+# Local maintenance archives can contain browser profiles and original deliveries.
+/archives/
+/_game_check*.png
+/gen_preview.cjs
+/preview_pieces.html

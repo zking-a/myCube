@@ -251,6 +251,31 @@ ok('单机模式可下子、可悔棋并回退局面', function () {
   return snap.moveNumber === 1 && snap.board[7][8] === 0 && snap.board[7][7] === 1;
 }());
 
+// 多回合连退：末尾是 AI 的一手时，回合必须强制归玩家，否则 turn 停在 AI 且无人调度造成死局。
+localApi.setStateForTest({
+  board: (function () {
+    const b = new Array(15).fill(0).map(function () { return new Array(15).fill(0); });
+    b[0][0] = 1; b[0][1] = 2; b[1][0] = 1; b[1][1] = 2;
+    return b;
+  }()),
+  moveNumber: 4,
+  history: [
+    { r: 0, c: 0, player: 1, t: 1, byAi: false },
+    { r: 0, c: 1, player: 2, t: 2, byAi: true },
+    { r: 1, c: 0, player: 1, t: 3, byAi: false },
+    { r: 1, c: 1, player: 2, t: 4, byAi: true }
+  ],
+  turn: 1
+});
+ok('多回合悔棋连退后回合归玩家，不会停在 AI 造成死局', function () {
+  localApi.undo();
+  const snap = localApi.getTestSnapshot();
+  // 连退 AI 一手(1,1) + 玩家一手(1,0)，剩 [黑@0,0、白@0,1]，回合归玩家(黑=1)
+  return snap.turn === 1 && snap.history.length === 2 &&
+    snap.board[1][1] === 0 && snap.board[1][0] === 0 &&
+    snap.board[0][1] === 2 && snap.board[0][0] === 1;
+}());
+
 localApi.setStateForTest({
   board: (function () {
     const b = new Array(15).fill(0).map(function () { return new Array(15).fill(0); });

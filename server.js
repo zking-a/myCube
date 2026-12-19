@@ -891,7 +891,11 @@ function checkRoomCreateLimit(ip) {
   let arr = roomCreateLog.get(ip) || [];
   arr = arr.filter(function (t) { return now - t < ROOM_CREATE_WINDOW; });
   if (arr.length >= ROOM_CREATE_LIMIT) { roomCreateLog.set(ip, arr); return false; }
-  if (!roomCreateLog.has(ip) && roomCreateLog.size >= MAX_RATE_LOG_IPS) return false;
+  // 日志表满时 fail-open：淘汰过期条目与最旧条目，而不是把全站新用户拒之门外。
+  // （fail-closed 会被 2048+ 个 IP 在 60s 内放大成全站拒绝，属于可用性风险。）
+  if (!roomCreateLog.has(ip) && roomCreateLog.size >= MAX_RATE_LOG_IPS) {
+    evictRateLog(roomCreateLog, now, ROOM_CREATE_WINDOW);
+  }
   arr.push(now);
   roomCreateLog.set(ip, arr);
   return true;
@@ -903,10 +907,27 @@ function checkConnectionAttemptLimit(ip) {
   let arr = connectionAttemptLog.get(ip) || [];
   arr = arr.filter(function (t) { return now - t < CONNECTION_ATTEMPT_WINDOW; });
   if (arr.length >= CONNECTION_ATTEMPT_LIMIT) { connectionAttemptLog.set(ip, arr); return false; }
-  if (!connectionAttemptLog.has(ip) && connectionAttemptLog.size >= MAX_RATE_LOG_IPS) return false;
+  if (!connectionAttemptLog.has(ip) && connectionAttemptLog.size >= MAX_RATE_LOG_IPS) {
+    evictRateLog(connectionAttemptLog, now, CONNECTION_ATTEMPT_WINDOW);
+  }
   arr.push(now);
   connectionAttemptLog.set(ip, arr);
   return true;
+}
+
+/** 限速日志表满时的淘汰：先清过期条目，仍满则删最旧条目，保证表有界且 fail-open。 */
+function evictRateLog(map, now, windowMs) {
+  let removed = 0;
+  map.forEach(function (times, key) {
+    const fresh = times.filter(function (t) { return now - t < windowMs; });
+    if (fresh.length !== times.length) { if (fresh.length) map.set(key, fresh); else map.delete(key); removed++; }
+  });
+  if (map.size >= MAX_RATE_LOG_IPS) {
+    const oldest = [];
+    map.forEach(function (times, key) { oldest.push({ key: key, t: times.length ? times[0] : 0 }); });
+    oldest.sort(function (a, b) { return a.t - b.t; });
+    for (let i = 0; i < oldest.length && map.size >= MAX_RATE_LOG_IPS; i++) map.delete(oldest[i].key);
+  }
 }
 
 function normalizeIp(value) {
@@ -1245,6 +1266,9 @@ wss.on('connection', function (ws, req) {
   liveConnectionsByIp.set(clientIp, ipConnections + 1);
   ws.isAlive = true;
   ws.on('pong', function () { ws.isAlive = true; });
+  // 握手成功即视为正常用户：清除该 IP 的连接尝试记录，避免正常重连被滑动窗口误伤。
+  // 限速只针对真正的“握手洪泛”（连不上就被掐断的尝试），不该惩罚成功建立连接的客户端。
+  connectionAttemptLog.delete(clientIp);
 
   // ---- 每连接速率限制（令牌桶）----
   let tokens = RATE_BURST;
@@ -1558,6 +1582,9 @@ checkersWss.on('connection', function (ws, req) {
   liveConnectionsByIp.set(clientIp, ipConnections + 1);
   ws.isAlive = true;
   ws.on('pong', function () { ws.isAlive = true; });
+  // 握手成功即视为正常用户：清除该 IP 的连接尝试记录，避免正常重连被滑动窗口误伤。
+  // 限速只针对真正的“握手洪泛”，不该惩罚成功建立连接的客户端。
+  connectionAttemptLog.delete(clientIp);
 
   let tokens = RATE_BURST;
   let lastRefill = Date.now();
@@ -1769,6 +1796,8 @@ sudokuWss.on('connection', function (ws, req) {
   liveConnectionsByIp.set(clientIp, ipConnections + 1);
   ws.isAlive = true;
   ws.on('pong', function () { ws.isAlive = true; });
+  // 握手成功即视为正常用户：清除该 IP 的连接尝试记录，避免正常重连被滑动窗口误伤。
+  connectionAttemptLog.delete(clientIp);
 
   let tokens = RATE_BURST;
   let lastRefill = Date.now();
@@ -1936,6 +1965,8 @@ flightChessWss.on('connection', function (ws, req) {
   liveConnectionsByIp.set(clientIp, ipConnections + 1);
   ws.isAlive = true;
   ws.on('pong', function () { ws.isAlive = true; });
+  // 握手成功即视为正常用户：清除该 IP 的连接尝试记录，避免正常重连被滑动窗口误伤。
+  connectionAttemptLog.delete(clientIp);
 
   let tokens = RATE_BURST;
   let lastRefill = Date.now();
@@ -2152,6 +2183,9 @@ gomokuWss.on('connection', function (ws, req) {
   liveConnectionsByIp.set(clientIp, ipConnections + 1);
   ws.isAlive = true;
   ws.on('pong', function () { ws.isAlive = true; });
+  // 握手成功即视为正常用户：清除该 IP 的连接尝试记录，避免正常重连被滑动窗口误伤。
+  // 限速只针对真正的“握手洪泛”（连不上就被掐断的尝试），不该惩罚成功建立连接的客户端。
+  connectionAttemptLog.delete(clientIp);
 
   let tokens = RATE_BURST;
   let lastRefill = Date.now();

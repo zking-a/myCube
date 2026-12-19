@@ -1,6 +1,6 @@
 # 2026-09-15 跳棋分阶段 AI 合并记录
 
-来源：用户提供的 `public/chinese_checkers_stage_ai_20260915.zip` 和 `public/checkers_delivery_notes.md`。解压内容逐项通过包内 SHA256SUMS 校验。此目录下 DESIGN、MODEL_CARD、BACKEND_INTEGRATION 及 JSON 报告是交付方资料；以下是本仓库实际接入情况。
+来源：用户提供的 `chinese_checkers_stage_ai_20260915.zip` 和 `checkers_delivery_notes.md`，已于 2026-10-20 原样移至本地 `archives/2026-10-20-cleanup/ai-delivery/`，不再置于公开的 `public/`，归档不入 Git。解压内容逐项通过包内 SHA256SUMS 校验。此目录下 DESIGN、MODEL_CARD、BACKEND_INTEGRATION 及 JSON 报告是交付方资料；以下是本仓库实际接入情况。
 
 ## 已接入
 

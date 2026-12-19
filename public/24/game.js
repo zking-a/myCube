@@ -177,11 +177,31 @@
 
   // ---------- 工具 ----------
   function $(id) { return document.getElementById(id); }
+  // 竞速准备页的 3-2-1 同步倒计时：句柄存状态，离开准备页必须取消，
+  // 否则用户返回大厅后仍会在 1-3 秒内被强制拽进竞速局（定时器泄漏）。
+  var speedReadyTimer = null;
+  function startSpeedReadyCountdown() {
+    cancelSpeedReadyCountdown();
+    var cd = $('sr-countdown'); if (!cd) return;
+    cd.style.display = 'flex'; cd.innerHTML = '<span>3</span>';
+    var n = 3;
+    speedReadyTimer = setInterval(function () {
+      n--;
+      if (n <= 0) { cancelSpeedReadyCountdown(); startSpeed(); }
+      else cd.innerHTML = '<span>' + n + '</span>';
+    }, 1000);
+  }
+  function cancelSpeedReadyCountdown() {
+    if (speedReadyTimer) { clearInterval(speedReadyTimer); speedReadyTimer = null; }
+    var cd = $('sr-countdown'); if (cd) cd.style.display = 'none';
+  }
   function show(view) {
     ['home', 'levels', 'stages', 'challenge', 'speedready', 'speed', 'speedresult',
      'vs', 'vsroom', 'vsplay', 'vsresult'].forEach(function (v) {
       $('view-' + v).style.display = (v === view) ? 'block' : 'none';
     });
+    // 离开准备页时取消竞速同步倒计时，避免用户返回后仍被拽进对局
+    if (view !== 'speedready') cancelSpeedReadyCountdown();
   }
 
   function escapeHtml(s) {
@@ -452,7 +472,7 @@
   //  闯关模式
   // ====================================================================
   var chState = { level: 1, index: 1, entry: null, hints: {}, hintLevel: 0, hintUsed: false,
-                  elapsedMs: 0, timer: null, timedOut: false, showResult: false };
+                  elapsedMs: 0, timer: null, startedAt: 0, timedOut: false, showResult: false };
   var boardCh = makeBoard({
     containerId: 'ch-board', statusId: 'ch-status',
     onFlash: function (msg) { setChFeedback('error', msg); },
@@ -547,8 +567,9 @@
   }
   function startChTimer() {
     stopChTimer();
+    chState.startedAt = Date.now();
     chState.timer = setInterval(function () {
-      chState.elapsedMs += 200;
+      chState.elapsedMs = Date.now() - chState.startedAt;
       chState.timedOut = chState.elapsedMs > TIME_LIMIT_MS;
       $('ch-timer').textContent = formatClock(chState.elapsedMs);
       $('ch-timer').className = 'timer' + (chState.timedOut ? ' over' : '');
@@ -666,7 +687,8 @@
   }
   function startSpTimer() {
     stopSpTimer();
-    spState.timer = setInterval(function () { spState.elapsedMs += 100; $('sp-timer').textContent = formatClock(spState.elapsedMs); }, 100);
+    spState.startedAt = Date.now();
+    spState.timer = setInterval(function () { spState.elapsedMs = Date.now() - spState.startedAt; $('sp-timer').textContent = formatClock(spState.elapsedMs); }, 100);
   }
   function stopSpTimer() { if (spState.timer) { clearInterval(spState.timer); spState.timer = null; } }
   function spSetQuestion(i) {
@@ -1470,15 +1492,7 @@
     $('ch-next-level').onclick = function () { if (chState.level < LEVEL_COUNT) openStages(chState.level + 1); };
     $('ch-replay').onclick = function () { openChallenge(chState.level, chState.index); };
     // 竞速准备
-    $('sr-start').onclick = function () {
-      var cd = $('sr-countdown'); cd.style.display = 'flex'; cd.innerHTML = '<span>3</span>';
-      var n = 3;
-      var t = setInterval(function () {
-        n--;
-        if (n <= 0) { clearInterval(t); cd.style.display = 'none'; startSpeed(); }
-        else cd.innerHTML = '<span>' + n + '</span>';
-      }, 1000);
-    };
+    $('sr-start').onclick = function () { startSpeedReadyCountdown(); };
     $('sr-back').onclick = function () { show('home'); };
     // 竞速
     $('sp-skip').onclick = spSkip;
