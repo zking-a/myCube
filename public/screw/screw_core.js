@@ -29,8 +29,14 @@
   const SHAPE_RULES = {
     block: { minScrews: 2, maxScrews: 3 },
     beam: { minScrews: 1, maxScrews: 3 },
-    plank: { minScrews: 2, maxScrews: 3 }
+    plank: { minScrews: 2, maxScrews: 3 },
+    // 参考现成高难关的复杂板型（多边形）：十字、斜长条、∩ 形、L 形
+    plus: { minScrews: 5, maxScrews: 8 },
+    bar: { minScrews: 3, maxScrews: 4 },
+    u: { minScrews: 4, maxScrews: 5 },
+    l: { minScrews: 4, maxScrews: 5 }
   };
+  const COMPLEX_SHAPES = ['plus', 'bar', 'u', 'l'];
   // 与渲染层 / IcedSoul 一致：逻辑坐标 720×1280 空间下螺丝半径 24。
   const SCREW_RADIUS = 24;
   // 布局区（照 IcedSoul levelData.js）：顶部工具箱 0~240、备选区 240~380、主游戏区 400~1240。
@@ -46,26 +52,26 @@
    * 约束：colorCount > toolboxCount（策略压力）；颜色袋每色可被3整除（可解）。
    */
   const LEVELS = [
-    { rows: 2, cols: 2, colorCount: 3, toolboxCount: 3, bufferCap: 6, rescueAt: 0 },   // 1 秒过新手村
-    { rows: 3, cols: 3, colorCount: 4, toolboxCount: 3, bufferCap: 6, rescueAt: 0 },   // 2 断崖
-    { rows: 3, cols: 3, colorCount: 5, toolboxCount: 3, bufferCap: 5, rescueAt: 0 },
-    { rows: 4, cols: 3, colorCount: 5, toolboxCount: 3, bufferCap: 5, rescueAt: 4 },
-    { rows: 4, cols: 3, colorCount: 6, toolboxCount: 4, bufferCap: 5, rescueAt: 4 },
-    { rows: 5, cols: 3, colorCount: 6, toolboxCount: 4, bufferCap: 5, rescueAt: 4 },
-    { rows: 5, cols: 3, colorCount: 7, toolboxCount: 4, bufferCap: 5, rescueAt: 4 },
-    { rows: 6, cols: 3, colorCount: 7, toolboxCount: 4, bufferCap: 5, rescueAt: 5 },
-    { rows: 6, cols: 3, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 5 },   // 备选收紧
-    { rows: 6, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 5 },
-    { rows: 7, cols: 3, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 5 },
-    { rows: 7, cols: 3, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 6 },
-    { rows: 7, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 6 },
-    { rows: 7, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 3, rescueAt: 6 },   // 极紧备选
-    { rows: 8, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 6 },
-    { rows: 8, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 6 },
-    { rows: 8, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 3, rescueAt: 7 },
-    { rows: 9, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 4, rescueAt: 7 },
-    { rows: 9, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 3, rescueAt: 7 },
-    { rows: 9, cols: 4, colorCount: 7, toolboxCount: 4, bufferCap: 3, rescueAt: 8 }    // 终关
+    { rows: 2, cols: 2, colorCount: 3, toolboxCount: 3, bufferCap: 2, rescueAt: 0 },   // 1 秒过新手村
+    { rows: 3, cols: 3, colorCount: 4, toolboxCount: 3, bufferCap: 2, rescueAt: 0 },   // 2 断崖
+    { rows: 3, cols: 3, colorCount: 5, toolboxCount: 3, bufferCap: 2, rescueAt: 0 },
+    { rows: 4, cols: 3, colorCount: 5, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
+    { rows: 4, cols: 3, colorCount: 6, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
+    { rows: 5, cols: 3, colorCount: 6, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
+    { rows: 5, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
+    { rows: 6, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },
+    { rows: 6, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },   // 备选收紧
+    { rows: 6, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },
+    { rows: 4, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },
+    { rows: 4, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },
+    { rows: 4, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },   // 极紧备选
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },   // 只 2 个可用箱
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 7 },
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 7 },
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 7 },
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 8 }    // 终关
   ];
   const LEVEL_COUNT = LEVELS.length;
 
@@ -133,6 +139,17 @@
   /** 按关卡阶段挑板型：前期多横梁少竖板（先教会「拆螺丝→整条落下」），后期三型混搭。 */
   function pickShape(level, rng) {
     const lv = Number.isFinite(level) ? level : 6;
+    if (lv >= 9) {
+      // 第 10 关起混入参考高难关的复杂板型（十字 / 斜长条 / ∩ / L）
+      const r = rng();
+      if (r < 0.24) return 'plus';
+      if (r < 0.50) return 'bar';
+      if (r < 0.64) return 'u';
+      if (r < 0.78) return 'l';
+      if (r < 0.86) return 'beam';
+      if (r < 0.92) return 'plank';
+      return 'block';
+    }
     const beamChance = lv <= 1 ? 0.42 : 0.26;
     const plankChance = lv <= 1 ? 0 : 0.2;
     const r = rng();
@@ -147,7 +164,79 @@
       return r < 0.22 ? 1 : (r < 0.55 ? 2 : 3);
     }
     if (shape === 'plank') return rng() < 0.45 ? 2 : 3;
+    if (shape === 'plus') return 5 + Math.floor(rng() * 4);   // 5~8
+    if (shape === 'bar') return 3 + Math.floor(rng() * 2);     // 3~4
+    if (shape === 'u' || shape === 'l') return 4 + Math.floor(rng() * 2); // 4~5
     return rng() < 0.16 ? 2 : 3;
+  }
+
+  function isComplexShape(shape) {
+    return COMPLEX_SHAPES.indexOf(shape) >= 0;
+  }
+
+  /** 旋转局部点 (x,y) 并按需平移。 */
+  function rotateLocal(x, y, angle) {
+    const c = Math.cos(angle), s = Math.sin(angle);
+    return { x: x * c - y * s, y: x * s + y * c };
+  }
+
+  /**
+   * 生成参考高难关的复杂多边形板（相对板心的多边形与螺丝锚点）。
+   * 锚点均满足：在本板多边形内、离边留 ≥24（螺丝半径）、相互间距 >56。
+   */
+  function buildComplexPlate(shape, count, gridW, gridH, rng) {
+    if (shape === 'plus') {
+      const S = clamp(gridW * (1.5 + rng() * 0.25), 290, 350);
+      const a = S * 0.17, b = S / 2;
+      const poly = [
+        [-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a],
+        [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]
+      ].map(function (p) { return { x: p[0], y: p[1] }; });
+      const reach = b - 30, mid = reach * 0.5;
+      const slots = [
+        { x: 0, y: 0 }, { x: reach, y: 0 }, { x: -reach, y: 0 }, { x: 0, y: reach }, { x: 0, y: -reach },
+        { x: mid, y: 0 }, { x: -mid, y: 0 }, { x: 0, y: mid }, { x: 0, y: -mid }
+      ];
+      return { w: S, h: S, poly: poly, anchors: slots.slice(0, clamp(count, 5, 8)) };
+    }
+    if (shape === 'bar') {
+      const L = clamp(gridW * (1.45 + rng() * 0.3), 270, 340);
+      const T = clamp(62 + rng() * 8, 60, 70);
+      const ang = (rng() < 0.5 ? 1 : -1) * Math.PI * (0.20 + rng() * 0.15);
+      const hw = Math.abs(Math.cos(ang)) * L / 2 + Math.abs(Math.sin(ang)) * T / 2;
+      const hh = Math.abs(Math.sin(ang)) * L / 2 + Math.abs(Math.cos(ang)) * T / 2;
+      const corners = [[-L / 2, -T / 2], [L / 2, -T / 2], [L / 2, T / 2], [-L / 2, T / 2]]
+        .map(function (p) { return rotateLocal(p[0], p[1], ang); });
+      const frac = count >= 4 ? [-0.32, -0.107, 0.107, 0.32] : [-0.3, 0, 0.3];
+      const anchors = frac.slice(0, count).map(function (f) { return rotateLocal(f * L, 0, ang); });
+      return { w: hw * 2, h: hh * 2, poly: corners, anchors: anchors };
+    }
+    if (shape === 'u') {
+      const W = clamp(gridW * 1.2, 230, 280);
+      const H = clamp(W * 0.82, 190, 230);
+      const T = clamp(W * 0.24, 54, 64);
+      const hw = W / 2, hh = H / 2;
+      const poly = [
+        [-hw, -hh], [hw, -hh], [hw, hh], [hw - T, hh], [hw - T, -hh + T],
+        [-hw + T, -hh + T], [-hw + T, hh], [-hw, hh]
+      ].map(function (p) { return { x: p[0], y: p[1] }; });
+      const anchors = count >= 5
+        ? [{ x: 0, y: -hh + T / 2 }, { x: -hw + T / 2, y: -hh + T / 2 }, { x: hw - T / 2, y: -hh + T / 2 }, { x: -hw + T / 2, y: hh - 30 }, { x: hw - T / 2, y: hh - 30 }]
+        : [{ x: -hw + T / 2, y: -hh + T / 2 }, { x: hw - T / 2, y: -hh + T / 2 }, { x: -hw + T / 2, y: hh - 30 }, { x: hw - T / 2, y: hh - 30 }];
+      return { w: W, h: H, poly: poly, anchors: anchors };
+    }
+    // L 形
+    const W = clamp(gridW * 1.15, 230, 270);
+    const H = clamp(W, 225, 270);
+    const T = clamp(W * 0.24, 54, 64);
+    const hw = W / 2, hh = H / 2;
+    const poly = [
+      [-hw, -hh], [-hw + T, -hh], [-hw + T, hh - T], [hw, hh - T], [hw, hh], [-hw, hh]
+    ].map(function (p) { return { x: p[0], y: p[1] }; });
+    const anchors = count >= 5
+      ? [{ x: -hw + T / 2, y: -hh + 30 }, { x: -hw + T / 2, y: 0 }, { x: -hw + T / 2, y: hh - T / 2 }, { x: 0, y: hh - T / 2 }, { x: hw - 32, y: hh - T / 2 }]
+      : [{ x: -hw + T / 2, y: -hh + 30 }, { x: -hw + T / 2, y: hh - T / 2 }, { x: 0, y: hh - T / 2 }, { x: hw - 32, y: hh - T / 2 }];
+    return { w: W, h: H, poly: poly, anchors: anchors.slice(0, count) };
   }
 
   /**
@@ -442,12 +531,12 @@
     if (Math.abs(pivot.x - cx) < 8) return true;       // 平衡不转
     const angle = hingeAngleFor(plate, pivot);
     const cos = Math.cos(angle), sin = Math.sin(angle);
-    const corners = [
-      [plate.x, plate.y], [plate.x + plate.w, plate.y],
-      [plate.x, plate.y + plate.h], [plate.x + plate.w, plate.y + plate.h]
+    const pts = Array.isArray(plate.poly) && plate.poly.length ? plate.poly : [
+      { x: plate.x, y: plate.y }, { x: plate.x + plate.w, y: plate.y },
+      { x: plate.x, y: plate.y + plate.h }, { x: plate.x + plate.w, y: plate.y + plate.h }
     ];
-    for (let i = 0; i < corners.length; i++) {
-      const rx = corners[i][0] - pivot.x, ry = corners[i][1] - pivot.y;
+    for (let i = 0; i < pts.length; i++) {
+      const rx = pts[i].x - pivot.x, ry = pts[i].y - pivot.y;
       const x = pivot.x + rx * cos - ry * sin;
       const y = pivot.y + rx * sin + ry * cos;
       if (x < SWING_CLIP.left || x > SWING_CLIP.right || y < SWING_CLIP.top) return false;
@@ -561,42 +650,63 @@
 
     plans.forEach(function (plan) {
       const plateId = plates.length;
-      const size = plateSize(plan.shape, plan.count, gridW, gridH, rng);
-      const w = size.w;
-      let h = size.h;
-      // 乱中有序：奇数行砖砌错位 + 每板随机抖动。
-      const stagger = (plan.row % 2) * gridW * 0.18;
-      const jitterX = (rng() - 0.5) * gridW * 0.12;
-      const jitterY = (rng() - 0.5) * gridH * 0.12;
-      let cx = PLAY_LEFT + plan.col * gridW + gridW / 2 + stagger + jitterX;
-      let cy = PLAY_TOP + plan.row * gridH + gridH / 2 + jitterY;
-      // 夹紧到画布内，保证整块板（含边框）可见。
-      cx = clamp(cx, 44 + w / 2, 676 - w / 2);
-      const y0 = cy;
-      let layout = plan.layout;
       let plate, spots;
-      for (let attempt = 0; attempt < 26; attempt++) {
-        cy = clamp(y0, PLAY_TOP + h / 2, PLAY_BOTTOM - h / 2);
+      if (isComplexShape(plan.shape)) {
+        const built = buildComplexPlate(plan.shape, plan.count, gridW, gridH, rng);
+        const bw = built.w, bh = built.h;
+        const stagger = (plan.row % 2) * gridW * 0.12;
+        const jx = (rng() - 0.5) * gridW * 0.24;
+        const jy = (rng() - 0.5) * gridH * 0.24;
+        const cx = clamp(PLAY_LEFT + plan.col * gridW + gridW / 2 + stagger + jx, 44 + bw / 2, 676 - bw / 2);
+        const cy = clamp(PLAY_TOP + plan.row * gridH + gridH / 2 + jy, PLAY_TOP + bh / 2, PLAY_BOTTOM - bh / 2);
         plate = {
           id: plateId,
-          x: cx - w / 2, y: cy - h / 2, w: w, h: h,   // 左上角坐标
+          x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx: cx, cy: cy,
           row: plan.row, col: plan.col, z: plan.z,
           shape: plan.shape, screwCount: plan.count,
-          pinLayout: layout,                         // row | arch
-          material: 'wood',                          // wood | glass（见下方材质分层）
-          angle: 0, pivot: null                      // 单螺丝悬挂后的旋转角（弧度）与支点
+          pinLayout: 'row', material: 'wood',
+          poly: built.poly.map(function (p) { return { x: cx + p.x, y: cy + p.y }; }),
+          angle: 0, pivot: null
         };
-        spots = screwSpotsFor(plan.shape, plan.count, plate, layout, rng);
-        // 上拱钉位若悬挂后会越出左右/顶部可视区，退回水平排。
-        if (layout === 'arch' && !spots.every(function (sp) { return hingeInsideClip(plate, sp); })) {
-          layout = 'row';
-          continue;
+        spots = built.anchors.map(function (a) { return { x: cx + a.x, y: cy + a.y }; });
+      } else {
+        const size = plateSize(plan.shape, plan.count, gridW, gridH, rng);
+        const w = size.w;
+        let h = size.h;
+        // 乱中有序：奇数行砖砌错位 + 每板随机抖动。
+        const stagger = (plan.row % 2) * gridW * 0.18;
+        const jitterX = (rng() - 0.5) * gridW * 0.12;
+        const jitterY = (rng() - 0.5) * gridH * 0.12;
+        let cx = PLAY_LEFT + plan.col * gridW + gridW / 2 + stagger + jitterX;
+        let cy = PLAY_TOP + plan.row * gridH + gridH / 2 + jitterY;
+        // 夹紧到画布内，保证整块板（含边框）可见。
+        cx = clamp(cx, 44 + w / 2, 676 - w / 2);
+        const y0 = cy;
+        let layout = plan.layout;
+        for (let attempt = 0; attempt < 26; attempt++) {
+          cy = clamp(y0, PLAY_TOP + h / 2, PLAY_BOTTOM - h / 2);
+          plate = {
+            id: plateId,
+            x: cx - w / 2, y: cy - h / 2, w: w, h: h, cx: cx, cy: cy,
+            row: plan.row, col: plan.col, z: plan.z,
+            shape: plan.shape, screwCount: plan.count,
+            pinLayout: layout,                         // row | arch
+            material: 'wood',                          // wood | glass（见下方材质分层）
+            poly: null,
+            angle: 0, pivot: null                      // 单螺丝悬挂后的旋转角（弧度）与支点
+          };
+          spots = screwSpotsFor(plan.shape, plan.count, plate, layout, rng);
+          // 上拱钉位若悬挂后会越出左右/顶部可视区，退回水平排。
+          if (layout === 'arch' && !spots.every(function (sp) { return hingeInsideClip(plate, sp); })) {
+            layout = 'row';
+            continue;
+          }
+          const canSwingSide = plan.shape !== 'plank' && plan.count !== 1;
+          if (!canSwingSide || spots.every(function (sp) { return hingeInsideClip(plate, sp); })) break;
+          // 侧边悬挂会转出左右边界：把木板收矮成横板再重摆钉位（贴边列收窄了高度，避免垂下时被切掉一块）。
+          if (h <= 100) break;
+          h = Math.max(100, Math.floor(h * 0.8));
         }
-        const canSwingSide = plan.shape !== 'plank' && plan.count !== 1;
-        if (!canSwingSide || spots.every(function (sp) { return hingeInsideClip(plate, sp); })) break;
-        // 侧边悬挂会转出左右边界：把木板收矮成横板再重摆钉位（贴边列收窄了高度，避免垂下时被切掉一块）。
-        if (h <= 100) break;
-        h = Math.max(100, Math.floor(h * 0.8));
       }
       plates.push(plate);
 
@@ -760,9 +870,38 @@
     return { x: px + dx * cos - dy * sin, y: py + dx * sin + dy * cos };
   }
 
-  /** 圆-矩形（支持旋转）相交：把圆心逆旋转回板子局部坐标后做 AABB 最近点检测。 */
+  /** 圆与多边形相交（用于十字/斜条/U/L 等复杂板型遮挡判定）。 */
+  function circleHitsPoly(px, py, r, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    if (inside) return true;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const ax = poly[j].x, ay = poly[j].y, bx = poly[i].x, by = poly[i].y;
+      const dx = bx - ax, dy = by - ay;
+      const len2 = dx * dx + dy * dy || 1;
+      const t = clamp(((px - ax) * dx + (py - ay) * dy) / len2, 0, 1);
+      const ex = px - (ax + dx * t), ey = py - (ay + dy * t);
+      if (ex * ex + ey * ey < r * r) return true;
+    }
+    return false;
+  }
+
+  /** 圆-矩形（支持旋转与多边形）相交：把圆心逆旋转回板子局部坐标后判定。 */
   function coversPoint(screw, plate) {
     const ang = plate.angle || 0;
+    if (Array.isArray(plate.poly) && plate.poly.length) {
+      let px = screw.x, py = screw.y;
+      if (ang && plate.pivot) {
+        const dx = px - plate.pivot.x, dy = py - plate.pivot.y;
+        const cos = Math.cos(-ang), sin = Math.sin(-ang);
+        px = plate.pivot.x + dx * cos - dy * sin;
+        py = plate.pivot.y + dx * sin + dy * cos;
+      }
+      return circleHitsPoly(px, py, SCREW_RADIUS, plate.poly);
+    }
     const c = plateCenterAt(plate, ang);
     const qx = screw.x - c.x, qy = screw.y - c.y;
     const cos = Math.cos(ang), sin = Math.sin(ang);
@@ -828,15 +967,15 @@
   }
 
   /**
-   * 星级评价：
-   * - 3 星：备选最高占用 ≤2 格；
-   * - 2 星：最高占用 3~4 格；
-   * - 1 星：最高占用 ≥5 格；
-   * - 用过救赎题（备选扩容）最高 2 星。
+   * 星级评价（备选基础 2 格）：
+   * - 3 星：备选最高占用 ≤1 格；
+   * - 2 星：最高占用 2~3 格（含救赎扩格后用到 3 格）；
+   * - 1 星：最高占用 ≥4 格；
+   * - 用过救赎题最高 2 星。
    */
   function starRating(state) {
     const used = Number.isFinite(state.maxBufferUsed) ? state.maxBufferUsed : 0;
-    let stars = used <= 2 ? 3 : (used <= 4 ? 2 : 1);
+    let stars = used <= 1 ? 3 : (used <= 3 ? 2 : 1);
     if (state.quizRescueUsed) stars = Math.min(stars, 2);
     return stars;
   }
@@ -1106,6 +1245,8 @@
       const s = fixed[0];
       const cx = plate.x + plate.w / 2;
       if (Math.abs(s.x - cx) < 8) return;            // 支点在中线附近：平衡不转
+      // 复杂多边形若垂下会出画，则保持固定（不裁切木板）
+      if (Array.isArray(plate.poly) && plate.poly.length && !hingeInsideClip(plate, s)) return;
       const angle = hingeAngleFor(plate, s);         // 重力把质心拉到支点正下方
       plate.angle = angle;
       plate.pivot = { x: s.x, y: s.y };

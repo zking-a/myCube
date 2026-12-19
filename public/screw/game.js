@@ -530,10 +530,12 @@
     const material = plate.material === 'glass' ? 'glass' : 'wood';
     const palette = material === 'glass' ? GLASS_TINTS : WOOD_COLORS;
     const idx = ((plate.z % palette.length) + palette.length) % palette.length;
+    const baseO = { x: plate.x + plate.w / 2, y: plate.y + plate.h / 2 };
     falling.push({
       cx: cx, cy: cy,
       w: sc(plate.w), h: sc(plate.h), r: sc(BOARD_RADIUS),
       color: palette[idx], material: material, seed: plate.id,
+      poly: Array.isArray(plate.poly) ? plate.poly.map(function (p) { return { x: sc(p.x - baseO.x), y: sc(p.y - baseO.y) }; }) : null,
       t: -160, dur: 1500, dropped: false,
       vx: dir * (20 + Math.random() * 26),
       vy: 30,
@@ -719,7 +721,6 @@
     }
     drawHUD();
     drawToolboxes(now);
-    drawQueuePreview();
     drawBuffer();
     drawBoards();
     drawLinks();
@@ -1067,6 +1068,85 @@
     else paintWoodBoard(x, y, w, h, r, color, o.seed || 0);
   }
 
+  // 多边形木板/玻璃板（十字、斜长条、∩、L 等复杂板型）
+  function polyPath(points, dx, dy) {
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      if (i === 0) ctx.moveTo(p.x + (dx || 0), p.y + (dy || 0));
+      else ctx.lineTo(p.x + (dx || 0), p.y + (dy || 0));
+    }
+    ctx.closePath();
+  }
+  function paintPolyBoard(points, color, opts) {
+    const o = opts || {};
+    const material = o.material === 'glass' ? 'glass' : 'wood';
+    const seed = o.seed || 0;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    points.forEach(function (p) {
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    });
+    const w = maxX - minX, h = maxY - minY;
+    ctx.lineJoin = 'round';
+    // 投影 + 厚度
+    ctx.fillStyle = material === 'glass' ? 'rgba(8,12,26,0.12)' : 'rgba(0,0,0,0.11)';
+    polyPath(points, sc(8), sc(12)); ctx.fill();
+    ctx.fillStyle = material === 'glass' ? 'rgba(8,12,26,0.16)' : 'rgba(0,0,0,0.17)';
+    polyPath(points, sc(4), sc(7)); ctx.fill();
+    ctx.fillStyle = material === 'glass' ? 'rgba(10,16,32,0.34)' : mixHex(color, '#2b1b10', 0.42);
+    polyPath(points, 0, sc(6)); ctx.fill();
+
+    if (material === 'glass') {
+      const grad = ctx.createLinearGradient(0, minY, 0, maxY);
+      grad.addColorStop(0, rgbaHex(color, 0.46));
+      grad.addColorStop(0.55, rgbaHex(color, 0.30));
+      grad.addColorStop(1, rgbaHex(color, 0.42));
+      ctx.fillStyle = grad;
+      polyPath(points, 0, 0); ctx.fill();
+      ctx.save();
+      polyPath(points, 0, 0); ctx.clip();
+      const sheen = ctx.createLinearGradient(minX, minY, maxX, maxY);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.24)');
+      sheen.addColorStop(0.4, 'rgba(255,255,255,0.05)');
+      sheen.addColorStop(0.68, 'rgba(255,255,255,0.16)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0.02)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(minX, minY, w, h);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = sc(2.4);
+      polyPath(points, 0, 0); ctx.stroke();
+      ctx.strokeStyle = rgbaHex(color, 0.55); ctx.lineWidth = sc(1);
+      polyPath(points, 0, 0); ctx.stroke();
+    } else {
+      const grad = ctx.createLinearGradient(0, minY, 0, maxY);
+      grad.addColorStop(0, mixHex(color, '#ffffff', 0.16));
+      grad.addColorStop(0.45, color);
+      grad.addColorStop(1, mixHex(color, '#3a2618', 0.20));
+      ctx.fillStyle = grad;
+      polyPath(points, 0, 0); ctx.fill();
+      ctx.save();
+      polyPath(points, 0, 0); ctx.clip();
+      for (let i = 0; i < 4; i++) {
+        const yy = minY + h * ((i + 0.7) / 4.6) + (((seed * 13 + i * 29) % 9) - 4) * sc(0.8);
+        ctx.strokeStyle = i === 1 ? 'rgba(255,255,255,0.08)' : 'rgba(45,25,10,0.14)';
+        ctx.lineWidth = sc(1.4);
+        ctx.beginPath();
+        ctx.moveTo(minX + sc(6), yy);
+        ctx.bezierCurveTo(minX + w * 0.33, yy + sc(3), minX + w * 0.66, yy - sc(3), maxX - sc(6), yy + sc(1));
+        ctx.stroke();
+      }
+      const hl = ctx.createLinearGradient(0, minY, 0, minY + sc(20));
+      hl.addColorStop(0, 'rgba(255,255,255,0.26)');
+      hl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hl;
+      ctx.fillRect(minX, minY, w, sc(20));
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(0,0,0,0.44)'; ctx.lineWidth = sc(2.2);
+      polyPath(points, 0, 0); ctx.stroke();
+    }
+  }
+
   function wobbleAngle(w) {
     const p = Math.min(1, w.t / w.dur);
     return w.amp * Math.sin(Math.PI * 2 * p) * (1 - p);
@@ -1178,7 +1258,8 @@
         ctx.rotate(angle);
         ctx.translate(-pvx, -pvy);
       }
-      paintBoard(cx, cy, w, h, c, r, { material: material, seed: plate.id });
+      if (Array.isArray(plate.poly) && plate.poly.length) paintPolyBoard(plate.poly, c, { material: material, seed: plate.id });
+      else paintBoard(cx, cy, w, h, c, r, { material: material, seed: plate.id });
 
       // 被点击的挡路板：亮一圈金边（让玩家知道“是这个压着”）
       const bf = blockFlashes[plate.id];
@@ -1186,10 +1267,15 @@
         const k = 1 - bf.t / bf.dur;
         ctx.strokeStyle = 'rgba(255,213,79,' + (0.9 * k).toFixed(3) + ')';
         ctx.lineWidth = sc(5);
-        roundRect(cx - w / 2 - sc(2), cy - h / 2 - sc(2), w + sc(4), h + sc(4), r + sc(2)); ctx.stroke();
+        ctx.lineJoin = 'round';
+        if (Array.isArray(plate.poly) && plate.poly.length) polyPath(plate.poly, 0, 0);
+        else roundRect(cx - w / 2 - sc(2), cy - h / 2 - sc(2), w + sc(4), h + sc(4), r + sc(2));
+        ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,' + (0.4 * k).toFixed(3) + ')';
         ctx.lineWidth = sc(1.8);
-        roundRect(cx - w / 2, cy - h / 2, w, h, r); ctx.stroke();
+        if (Array.isArray(plate.poly) && plate.poly.length) polyPath(plate.poly, 0, 0);
+        else roundRect(cx - w / 2, cy - h / 2, w, h, r);
+        ctx.stroke();
       }
 
       // 该板螺丝（在同一个旋转变换内绘制；hitMap 用旋转后的坐标）
@@ -1222,7 +1308,8 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      paintBoard(0, 0, f.w, f.h, f.color, f.r, { material: f.material, seed: f.seed });
+      if (Array.isArray(f.poly) && f.poly.length) paintPolyBoard(f.poly, f.color, { material: f.material, seed: f.seed });
+      else paintBoard(0, 0, f.w, f.h, f.color, f.r, { material: f.material, seed: f.seed });
       ctx.restore();
     });
     ctx.restore();

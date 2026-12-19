@@ -314,6 +314,10 @@ ok('上拱钉位出现，且 20 关×3 seed 所有侧边悬挂都留在左右/�
     lv.plates.forEach(function (p) {
       if (p.hidden || p.shape === 'plank') return;
       if (p.pinLayout === 'arch') archSeen++;
+      if (Array.isArray(p.poly) && p.poly.length) {
+        // 复杂多边形板：若悬挂会出画则在 applyHingeSwing 中保持固定，这里只需保证不报错
+        return;
+      }
       const ss = lv.screws.filter(function (s) { return s.plateId === p.id; });
       ss.forEach(function (s) {
         const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
@@ -864,8 +868,8 @@ ok('刷新按预生成队列出盒（不再由 topColor 优先照顾）', functi
 }());
 ok('星级按备选最高占用评 1~3 星，救赎最高两星；maxBufferUsed 随点击更新并存档', function () {
   const cases = [
-    [0, false, 3], [2, false, 3], [3, false, 2], [4, false, 2], [5, false, 1],
-    [0, true, 2], [2, true, 2], [5, true, 1]
+    [0, false, 3], [1, false, 3], [2, false, 2], [3, false, 2], [4, false, 1], [5, false, 1],
+    [1, true, 2], [2, true, 2]
   ];
   if (!cases.every(function (c) {
     return Core.starRating({ maxBufferUsed: c[0], quizRescueUsed: c[1] }) === c[2];
@@ -879,7 +883,7 @@ ok('星级按备选最高占用评 1~3 星，救赎最高两星；maxBufferUsed 
   let r = Core.clickScrew(s, 0, { rng: function () { return 0; } });
   r = Core.clickScrew(r.state, 1, { rng: function () { return 0; } });
   const norm = Core.normalizeState(JSON.parse(JSON.stringify(r.state)));
-  return r.state.maxBufferUsed === 2 && norm.maxBufferUsed === 2 && Core.starRating(r.state) === 3;
+  return r.state.maxBufferUsed === 2 && norm.maxBufferUsed === 2 && Core.starRating(r.state) === 2;
 }());
 
 console.log('【16】特殊螺丝（冰冻 / 磁铁 / 绳系一拖二）');
@@ -963,6 +967,55 @@ ok('磁铁螺丝：进箱时额外触发备选回流，把同色暂存螺丝吸�
   return r.ok && r.events.some(function (e) { return e.type === 'reflow' && e.screwId === 1; }) &&
     r.state.toolboxes[0].slots.length === 2 && r.state.buffer[0] === null &&
     r.state.screws[1].state === 'toolbox';
+}());
+
+console.log('【17】复杂多边形板型与高压关卡');
+ok('全关固定 3 个工具箱、2 格备选；第 10 关起出现十字/斜条/∩/L 多边形板，锚点在板内且间距合规', function () {
+  function inside(px, py, poly) {
+    let ins = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) ins = !ins;
+    }
+    return ins;
+  }
+  let seen = {};
+  for (let L = 0; L < Core.LEVEL_COUNT; L++) {
+    const lv = Core.generateLevel({ level: L, seed: 42 });
+    const vis = lv.plates.filter(function (p) { return !p.hidden; });
+    if (lv.toolboxes.length !== 3 || lv.buffer.length !== 2) return false;
+    for (let i = 0; i < vis.length; i++) {
+      const p = vis[i];
+      if (Array.isArray(p.poly) && p.poly.length) {
+        seen[p.shape] = true;
+        const ss = lv.screws.filter(function (s) { return s.plateId === p.id; });
+        for (let a = 0; a < ss.length; a++) {
+          if (!inside(ss[a].x, ss[a].y, p.poly)) return false;
+          for (let b = a + 1; b < ss.length; b++) {
+            const dx = ss[a].x - ss[b].x, dy = ss[a].y - ss[b].y;
+            if (dx * dx + dy * dy <= 54 * 54) return false;
+          }
+        }
+      }
+    }
+  }
+  return !!seen.plus && !!seen.bar && !!seen.u && !!seen.l;
+}());
+ok('多边形板遮挡判定：螺丝在十字板内被挡、在凹口外不被挡', function () {
+  const poly = [
+    { x: 250, y: 100 }, { x: 390, y: 100 }, { x: 390, y: 170 }, { x: 460, y: 170 },
+    { x: 460, y: 310 }, { x: 390, y: 310 }, { x: 390, y: 380 }, { x: 250, y: 380 },
+    { x: 250, y: 310 }, { x: 180, y: 310 }, { x: 180, y: 170 }, { x: 250, y: 170 }
+  ];
+  const s = scene({
+    plates: [
+      { id: 0, x: 100, y: 80, w: 460, h: 340, z: 0 },
+      { id: 1, x: 180, y: 100, w: 280, h: 280, z: 3, poly: poly }
+    ],
+    screws: [screw(0, 'coral', 320, 240, 0, 0), screw(1, 'coral', 320, 120, 0, 0)]
+  });
+  return Core.isCovered(s.screws[0], s.plates) === true && Core.isCovered(s.screws[1], s.plates) === true &&
+    Core.isCovered(screw(2, 'coral', 150, 150, 0, 0), s.plates) === false;
 }());
 
 console.log('\n✅ 打个螺丝核心测试全部通过（' + passed + ' 项）');
