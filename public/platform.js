@@ -22,7 +22,7 @@
     try {
       var value = JSON.parse(localStorage.getItem(key) || 'null');
       if (!value || typeof value.href !== 'string' || typeof value.name !== 'string') return null;
-      if (!/^(24\/|sudoku\/|checkers\/|gomoku\/|flight-chess\/)/.test(value.href)) return null;
+      if (!/^(24\/|sudoku\/|checkers\/|gomoku\/|flight-chess\/|screw\/)/.test(value.href)) return null;
       return value;
     } catch (error) { return null; }
   }
@@ -76,6 +76,10 @@
     var flight = readJson('light_games_flight_chess_save_v1');
     if (flight && flight.phase && flight.phase !== 'gameover' && Array.isArray(flight.players)) {
       out.push({ id: 'flight-chess', name: '飞行棋', href: 'flight-chess/', meta: '未完成棋局 · ' + flight.players.length + ' 人' });
+    }
+    var screw = readJson('screw_save_v1');
+    if (screw && screw.status === 'playing' && Array.isArray(screw.screws) && screw.screws.length) {
+      out.push({ id: 'screw', name: '打个螺丝', href: 'screw/', meta: '未完成对局 · 第 ' + (Number(screw.moves) || 0) + ' 步' });
     }
     return out;
   }

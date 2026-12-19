@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eef3ff">
+  <meta name="description" content="打个螺丝：拆下木板上的螺丝；前 5 关同色 3 颗消除，第 6 关起点数凑满，第 11 关起双色配方。">
+  <title>打个螺丝 · 轻量游戏站</title>
+  <link rel="stylesheet" href="../ui-foundation.css?v=d47fcd10d2e3">
+  <link rel="stylesheet" href="screw.css?v=1aea0094e208">
+  <script src="screw_core.js?v=745e36bb80df" defer></script>
+  <script src="game.js?v=8c052a64ce81" defer></script>
+</head>
+<body class="screw-page">
+  <main class="screw-shell">
+    <nav class="lobby-nav">
+      <a class="nav-back ui-button ui-button--secondary" href="../" aria-label="返回游戏大厅">← 游戏大厅</a>
+      <span>轻量游戏站</span>
+      <span class="screw-mode-badge">单机 · 益智解谜</span>
+    </nav>
+
+    <section class="screw-hero" aria-labelledby="screwHeroTitle">
+      <div class="hero-badge" aria-hidden="true">螺</div>
+      <div class="hero-copy">
+        <span class="eyebrow">Screw Jam</span>
+        <h1 id="screwHeroTitle">打个螺丝</h1>
+        <p>拆下木板上的螺丝，按颜色和点数送进工具箱；前 5 关同色 3 颗消除，第 6 关起点数凑满，第 11 关起双色配方。</p>
+      </div>
+    </section>
+
+    <section class="screw-stage ui-panel" aria-label="游戏区">
+      <div class="screw-toolbar">
+        <div class="screw-legend">
+          <span><i class="legend-dot legend-toolbox"></i>工具箱：凑满配方即消除</span>
+          <span><i class="legend-dot legend-buffer"></i>备选区：按关卡变化</span>
+        </div>
+        <div class="screw-toolbar-actions">
+          <button type="button" id="screwOpenLevels" class="ui-button ui-button--secondary">选关</button>
+          <button type="button" id="screwRestart" class="ui-button ui-button--primary">重新开始</button>
+        </div>
+      </div>
+
+      <div class="screw-canvas-wrap">
+        <canvas id="screwCanvas" width="720" height="1280" aria-label="打个螺丝棋盘，点击未被遮挡的螺丝"></canvas>
+        <div class="screw-result" id="screwResult" hidden>
+          <div class="screw-result-card ui-panel">
+            <span class="result-kicker">RESULT</span>
+            <h2 id="screwResultTitle">通关！</h2>
+            <div class="screw-result-stars" id="screwResultStars" aria-hidden="true"></div>
+            <p id="screwResultText"></p>
+            <div class="screw-result-actions">
+              <button type="button" id="screwResultNext" class="ui-button ui-button--primary" hidden>下一关 →</button>
+              <button type="button" id="screwResultAgain" class="ui-button ui-button--secondary">再来一局</button>
+              <button type="button" id="screwResultLevels" class="ui-button ui-button--secondary">选关</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="screw-quiz" id="screwQuiz" hidden>
+          <div class="screw-quiz-card ui-panel">
+            <span class="result-kicker">RESCUE QUIZ</span>
+            <h2>救赎题 · 答对救本局</h2>
+            <p id="screwQuizPrompt"></p>
+            <p class="screw-quiz-note" id="screwQuizNote"></p>
+            <div class="screw-quiz-options" id="screwQuizOptions"></div>
+            <div class="screw-quiz-actions">
+              <button type="button" id="screwQuizSkip" class="ui-button ui-button--secondary">放弃（结束本局）</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="screw-levels" id="screwLevelSelect" hidden>
+          <div class="screw-levels-card ui-panel">
+            <div class="screw-levels-head">
+              <div>
+                <span class="result-kicker">LEVELS</span>
+                <h2>选择关卡</h2>
+                <small id="screwLevelSummary">已解锁 1 / 20 关</small>
+              </div>
+              <button type="button" id="screwLevelClose" class="ui-button ui-button--secondary">开始游戏</button>
+            </div>
+            <div class="screw-level-grid" id="screwLevelGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screw-help ui-panel" aria-labelledby="screwHelpTitle">
+      <h2 id="screwHelpTitle">怎么玩</h2>
+      <ol>
+        <li>点击没有被上层木板压住的螺丝，它会飞向同色工具箱。横板常钉左、中、右 3 颗螺丝：拆掉中间和一侧后，木板会以剩下的那颗为支点，按重心垂到正下方（可能竖直或斜挂，仍固定）；全部拆光才整块掉落，解锁下面的螺丝。</li>
+        <li>前 5 关：工具箱装满 3 颗同色螺丝即消除，并刷新一个新颜色等待。</li>
+        <li>第 6~10 关（点数规则）：每颗螺丝带 1~3 点，同色工具箱显示目标点数（6 或 7）。同色螺丝的点数加起来「刚好等于目标」才消除；会超出余量的螺丝只能先进备选区。</li>
+        <li>第 11 关起（双色配方）：每个工具箱显示两种颜色各自的点数需求，如「红 2/2 · 青 0/4」。先点一下工具箱把它选为目标箱（金边高亮），再点螺丝——只有目标箱还需要的颜色、且点数不超过余量才会飞入，否则先进备选区；两色都凑满才消除并补下一个配方。</li>
+        <li>备选区暂存不了就失败（格数按关卡不同）。新箱刷出、余量足够时，备选区的螺丝会自动回流。</li>
+        <li>20 个关卡逐步加大棋盘、增加颜色、收紧工具箱与备选区；第 11 关起还要求你在多个配方箱之间分配同色螺丝。后期快没螺丝可拆时会自动解锁隐藏层，保持"还有希望"。</li>
+        <li>本应失败时（备选区塞满且无箱可收）会弹出「救赎题」：题目按当前盘面自动生成；答对则本关备选格 +1 并收下这颗螺丝（每关一次）；答错或放弃就按原规则结束本局，不会追加额外惩罚。</li>
+        <li>特殊螺丝（晚关渐入）：第 7 关起有冰冻螺丝（右下角显示层数，每送 1 颗其它螺丝进箱解 1 层，3 层解冻）；第 10 / 15 / 20 关有磁铁螺丝（金环，进箱时额外触发一次备选回流）；第 16 关起有绳系一拖二（麻绳连两颗同色螺丝，必须一起进箱或成对进备选区）。</li>
+        <li>工具箱下方会预告接下来 1~2 个盒子颜色或下一个配方，方便提前规划；通关按备选最高占用评星：≤2 格三星、3~4 格两星、≥5 格一星，用过救赎题最高两星。</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

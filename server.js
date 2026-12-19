@@ -1197,7 +1197,8 @@ const server = http.createServer(function (req, res) {
     '/sudoku.html': '/sudoku/',
     '/checkers': '/checkers/',
     '/flight-chess': '/flight-chess/',
-    '/gomoku': '/gomoku/'
+    '/gomoku': '/gomoku/',
+    '/screw': '/screw/'
   };
   if (routeRedirects[urlPath]) {
     const query = (req.url || '').slice(urlPath.length);
