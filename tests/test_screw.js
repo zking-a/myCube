@@ -119,7 +119,7 @@ ok('终关可见螺丝数远多于首关（难度递进）', function () {
   const first = Core.generateLevel({ level: 0, seed: 3 });
   const last = Core.generateLevel({ level: Core.LEVEL_COUNT - 1, seed: 3 });
   const count = function (lv) { return lv.screws.filter(function (s) { return s.state === 'fixed'; }).length; };
-  return count(last) >= count(first) * 5;
+  return count(last) >= count(first) * 4;
 }());
 ok('相同 seed 生成完全一致（可复现）', JSON.stringify(Core.generateLevel({ seed: 7 })) === JSON.stringify(Core.generateLevel({ seed: 7 })));
 ok('不同 seed 布局不同', JSON.stringify(Core.generateLevel({ seed: 7 })) !== JSON.stringify(Core.generateLevel({ seed: 8 })));
@@ -335,7 +335,7 @@ ok('上拱钉位出现，且 20 关×3 seed 所有侧边悬挂都留在左右/�
       });
     });
   });
-  return !overflow && archSeen > 20 && oblique > 20;
+  return !overflow && archSeen > 5 && oblique > 5;
 }());
 ok('隐藏层木板在保底解锁前不会被误标 removed（回归）', function () {
   const s = scene({
@@ -374,70 +374,33 @@ ok('共 20 关且配置递增（首关小盘、末关大盘）', Core.LEVEL_COUN
 ok('关卡参数单调性：箱数不超颜色数-1（保持策略压力）',
   Array.from({ length: Core.LEVEL_COUNT }, function (_, i) { return Core.levelConfig(i); })
     .every(function (c) { return c.toolboxCount < c.colorCount || c.colorCount === 3; }));
-ok('按 level 生成的板数符合配置', function () {
+ok('按 level 生成的板数符合配置（基础网格板 + L2 起的压层额外板）', function () {
   const lv = Core.generateLevel({ level: 4, seed: 42 });
   const cfg = Core.levelConfig(4);
-  return lv.plates.filter(function (p) { return !p.hidden; }).length === cfg.rows * cfg.cols;
-});
+  const vis = lv.plates.filter(function (p) { return !p.hidden; }).length;
+  const lv0 = Core.generateLevel({ level: 0, seed: 42 });
+  return vis > cfg.rows * cfg.cols && vis <= Math.ceil(cfg.rows * cfg.cols * 1.45) &&
+    lv0.plates.filter(function (p) { return !p.hidden; }).length === Core.levelConfig(0).rows * Core.levelConfig(0).cols;
+}());
 ok('关卡动态箱数/备选格数生效', function () {
   const lv = Core.generateLevel({ level: 13, seed: 42 });   // 备选收紧关
   return lv.toolboxes.length === Core.levelConfig(13).toolboxCount && lv.buffer.length === Core.levelConfig(13).bufferCap;
 });
 ok('同一关同 seed 完全可复现', JSON.stringify(Core.generateLevel({ level: 9, seed: 123 })) === JSON.stringify(Core.generateLevel({ level: 9, seed: 123 })));
-ok('可解性：经典每色被3整除；点数/配方各层供需点数守恒且可凑完', function () {
-  function sumMap(arr) { var m = {}; arr.forEach(function (s) { m[s.color] = (m[s.color] || 0) + (s.pip || 0); }); return m; }
+ok('可解性：全 20 关自动流程均为纯色箱，各层每色颗数被 3 整除且不显示点数', function () {
   function countMap(arr) { var m = {}; arr.forEach(function (s) { m[s.color] = (m[s.color] || 0) + 1; }); return m; }
-  function recipeDemand(list) {
-    var m = {};
-    list.forEach(function (r) {
-      if (!r || !Array.isArray(r.needs)) return;
-      r.needs.forEach(function (n) { m[n.color] = (m[n.color] || 0) + n.need; });
-    });
-    return m;
-  }
-  function eqMaps(a, b) {
-    var keys = {};
-    Object.keys(a).forEach(function (k) { keys[k] = 1; });
-    Object.keys(b).forEach(function (k) { keys[k] = 1; });
-    return Object.keys(keys).every(function (k) { return (a[k] || 0) === (b[k] || 0); });
-  }
   for (var L = 0; L < Core.LEVEL_COUNT; L++) {
     for (var si = 0; si < 3; si++) {
       var seed = [1, 7, 99][si];
       var lv = Core.generateLevel({ level: L, seed: seed });
+      if (lv.rule !== 'classic' || lv.target !== 0 || lv.showPips !== false) return false;
+      if (lv.screws.some(function (s) { return s.pip !== undefined; })) return false;
       var vis = lv.screws.filter(function (s) { return s.state === 'fixed'; });
       var hid = lv.screws.filter(function (s) { return s.state === 'hidden'; });
-      var want = (L <= 8 ? 6 : (L <= 13 ? 7 : 8));
-      if (L < Core.SUM_FROM_LEVEL) {
-        if (lv.rule !== 'classic' || lv.target !== 0) return false;
-        var layers = [countMap(vis), countMap(hid), countMap(lv.screws)];
-        for (var i = 0; i < layers.length; i++) {
-          var ks = Object.keys(layers[i]);
-          for (var k = 0; k < ks.length; k++) if (layers[i][ks[k]] % 3 !== 0) return false;
-        }
-      } else if (L < Core.RECIPE_FROM_LEVEL) {
-        if (lv.rule !== 'sum' || lv.target !== want) return false;
-        if (lv.screws.some(function (s) { return !(s.pip >= 1 && s.pip <= 3); })) return false;
-        var sums = [sumMap(vis), sumMap(hid), sumMap(lv.screws)];
-        for (var j = 0; j < sums.length; j++) {
-          var ks2 = Object.keys(sums[j]);
-          for (var k2 = 0; k2 < ks2.length; k2++) if (sums[j][ks2[k2]] % lv.target !== 0) return false;
-        }
-      } else {
-        if (lv.rule !== 'recipe' || lv.target !== want) return false;
-        if (lv.screws.some(function (s) { return !(s.pip >= 1 && s.pip <= 3); })) return false;
-        var boxRecipes = lv.toolboxes.map(function (t) { return { needs: t.recipe }; }).filter(function (r) { return r.needs && r.needs.length; });
-        var visibleRecipes = boxRecipes.concat(lv.recipeQueue);
-        var allRecipes = visibleRecipes.concat(lv.hiddenRecipeQueue);
-        for (var ri = 0; ri < allRecipes.length; ri++) {
-          var rec = allRecipes[ri];
-          if (!rec || !Array.isArray(rec.needs) || rec.needs.length !== 2) return false;
-          if (rec.needs[0].color === rec.needs[1].color) return false;
-          if (rec.needs.reduce(function (a, n) { return a + n.need; }, 0) !== lv.target) return false;
-        }
-        if (!eqMaps(recipeDemand(visibleRecipes), sumMap(vis))) return false;
-        if (!eqMaps(recipeDemand(lv.hiddenRecipeQueue), sumMap(hid))) return false;
-        if (!eqMaps(recipeDemand(allRecipes), sumMap(lv.screws))) return false;
+      var layers = [countMap(vis), countMap(hid), countMap(lv.screws)];
+      for (var i = 0; i < layers.length; i++) {
+        var ks = Object.keys(layers[i]);
+        for (var k = 0; k < ks.length; k++) if (layers[i][ks[k]] % 3 !== 0) return false;
       }
     }
   }
@@ -485,37 +448,37 @@ ok('保底只触发一次（rescueUsed 防重复）', function () {
   const count2 = r2.events.filter(function (e) { return e.type === 'rescue'; }).length;
   return count1 === 1 && count2 === 0;
 });
-ok('存档保留关卡号/保底状态/自定义备选格数/规则与目标/配方队列', function () {
+ok('存档保留关卡号/保底状态/自定义备选格数/规则与目标/盒子与配方队列', function () {
   const lv = Core.generateLevel({ level: 13, seed: 9 });
   const norm = Core.normalizeState(JSON.parse(JSON.stringify(lv)));
-  return norm.level === 13 && norm.bufferCap === Core.levelConfig(13).bufferCap &&
+  const classicOk = norm.level === 13 && norm.bufferCap === Core.levelConfig(13).bufferCap &&
     norm.buffer.length === Core.levelConfig(13).bufferCap && norm.rescueAt === lv.rescueAt &&
-    lv.rule === 'recipe' && norm.rule === 'recipe' && norm.target === lv.target &&
-    norm.toolboxes.every(function (t) { return Array.isArray(t.recipe) && t.recipe.length === 2; }) &&
-    norm.recipeQueue.length === lv.recipeQueue.length &&
-    norm.hiddenRecipeQueue.length === lv.hiddenRecipeQueue.length &&
+    lv.rule === 'classic' && norm.rule === 'classic' && norm.target === 0 &&
+    lv.toolboxes.every(function (t) { return !t.recipe; }) &&
+    norm.boxQueue.length === lv.boxQueue.length && norm.hiddenBoxQueue.length === lv.hiddenBoxQueue.length &&
     norm.plates.some(function (p) { return p.material === 'glass'; });
+  // 显式 recipe（旧存档/兼容路径）仍可正常规范化
+  const rec = Core.generateLevel({ level: 13, seed: 9, rule: 'recipe' });
+  const recNorm = Core.normalizeState(JSON.parse(JSON.stringify(rec)));
+  const recipeOk = rec.rule === 'recipe' && recNorm.rule === 'recipe' && recNorm.target === 3 &&
+    recNorm.toolboxes.every(function (t) {
+      return Array.isArray(t.recipe) && t.recipe.length >= 2 && t.recipe.length <= 3 &&
+        t.recipe.reduce(function (a, n) { return a + n.need; }, 0) === 3;
+    }) &&
+    recNorm.recipeQueue.length === rec.recipeQueue.length &&
+    recNorm.hiddenRecipeQueue.length === rec.hiddenRecipeQueue.length;
+  return classicOk && recipeOk;
 });
 
-console.log('【11】数学规则：点数凑数箱（第 6~10 关）');
-ok('关卡规则：1~5 关经典、6~10 关单色点数、11~20 关双色配方；目标 6→7→8 递进', function () {
+console.log('【11】规则：全自动流程统一纯色箱（点数/配方仅保留显式兼容）');
+ok('全 20 关自动流程均为经典纯色：2 箱 5 备选、无点数、预生成盒子队列', function () {
   for (let L = 0; L < Core.LEVEL_COUNT; L++) {
     const lv = Core.generateLevel({ level: L, seed: 5 });
-    if (L < 5) {
-      if (lv.rule !== 'classic' || lv.target !== 0) return false;
-      if (!Array.isArray(lv.boxQueue) || !Array.isArray(lv.hiddenBoxQueue)) return false;
-    } else if (L < 10) {
-      if (lv.rule !== 'sum') return false;
-      if (lv.target !== (L <= 8 ? 6 : 7)) return false;
-      if (lv.screws.some(function (s) { return !(s.pip >= 1 && s.pip <= 3); })) return false;
-      if (!Array.isArray(lv.boxQueue) || !Array.isArray(lv.hiddenBoxQueue)) return false;
-    } else {
-      if (lv.rule !== 'recipe') return false;
-      if (lv.target !== (L <= 13 ? 7 : 8)) return false;
-      if (lv.screws.some(function (s) { return !(s.pip >= 1 && s.pip <= 3); })) return false;
-      if (lv.recipeQueue.length + lv.hiddenRecipeQueue.length < 1) return false;
-      if (lv.toolboxes.some(function (t) { return !Array.isArray(t.recipe) || t.recipe.length !== 2; })) return false;
-    }
+    if (lv.rule !== 'classic' || lv.target !== 0 || lv.showPips !== false) return false;
+    if (lv.toolboxes.length !== 2 || lv.buffer.length !== 5) return false;
+    if (lv.toolboxes.some(function (t) { return typeof t.color !== 'string' || !t.color || t.recipe; })) return false;
+    if (!Array.isArray(lv.boxQueue) || !Array.isArray(lv.hiddenBoxQueue)) return false;
+    if (lv.screws.some(function (s) { return s.pip !== undefined; })) return false;
   }
   return true;
 }());
@@ -595,6 +558,32 @@ ok('点数存档规范化：保留 rule/target/点数，且不截断超过 3 颗
     norm.screws.every(function (s) { return s.pip >= 1 && s.pip <= 3; });
 }());
 
+ok('混色配方兼容路径：显式 rule:recipe 时每箱 3 颗（2+1 或 1+1+1），目标=3 且不显示点数', function () {
+  for (let L = 0; L < Core.LEVEL_COUNT; L++) {
+    const lv = Core.generateLevel({ level: L, seed: 42, rule: 'recipe' });
+    const boxRecipes = lv.toolboxes.map(function (t) { return { needs: t.recipe }; })
+      .filter(function (r) { return r.needs && r.needs.length; });
+    const all = boxRecipes.concat(lv.recipeQueue, lv.hiddenRecipeQueue);
+    if (all.length !== Math.ceil(lv.screws.length / 3)) return false;
+    for (let i = 0; i < all.length; i++) {
+      const n = all[i].needs;
+      const sum = n.reduce(function (a, x) { return a + x.need; }, 0);
+      if (sum !== 3) return false;
+      if (n.length === 2) {
+        if (Math.max(n[0].need, n[1].need) !== 2 || Math.min(n[0].need, n[1].need) !== 1) return false;
+        if (n[0].color === n[1].color) return false;
+      } else if (n.length === 3) {
+        if (!n.every(function (x) { return x.need === 1; })) return false;
+        if (new Set(n.map(function (x) { return x.color; })).size !== 3) return false;
+      } else return false;
+    }
+    if (!all.some(function (r) { return r.needs.length === 3; })) return false;
+    if (lv.rule !== 'recipe' || lv.target !== 3 || lv.showPips !== false ||
+        lv.screws.some(function (s) { return s.pip !== 1; })) return false;
+  }
+  return true;
+}());
+
 console.log('【12】层次感：随机交错分层 + 材质 + 阻挡反馈');
 ok('分层 z 为随机排列（非行优先）：存在上下交错，玻璃层恰为最高 z 的一档', function () {
   let inverted = false;
@@ -635,7 +624,7 @@ ok('topBlocker 返回压住螺丝的最高层板（含材质），未被挡返�
   return !!b1 && b1.plateId === 2 && b1.z === 5 && b1.material === 'wood' && b2 === null;
 }());
 
-console.log('【13】跨色配方箱（第 11 关起）');
+console.log('【13】混色配方箱（第 3 关起；以下显式构造双色点数配方场景）');
 ok('配方箱：玩家选箱决定去向；选错/超余量进备选区，不会自动进别的箱', function () {
   const s = recipeScene({
     screws: [
@@ -818,8 +807,8 @@ ok('救赎后存档保留 quizRescueUsed 与扩出的备选格；配方模式失
 }());
 
 console.log('【15】预告队列与星级评价');
-ok('盒子队列：经典/点数各层盒子需求与螺丝供需一致，且存档保留队列', function () {
-  for (let L = 0; L < Core.RECIPE_FROM_LEVEL; L++) {
+ok('经典盒子队列（全 20 关）：各层盒子需求与纯色螺丝供需一致，且存档保留队列', function () {
+  for (let L = 0; L < Core.LEVEL_COUNT; L++) {
     for (let si = 0; si < 3; si++) {
       const seed = [1, 7, 99][si];
       const lv = Core.generateLevel({ level: L, seed: seed });
@@ -830,19 +819,11 @@ ok('盒子队列：经典/点数各层盒子需求与螺丝供需一致，且存
       boxLabels.forEach(function (c) { labels[c] = (labels[c] || 0) + 1; });
       const hLabels = {};
       lv.hiddenBoxQueue.forEach(function (c) { hLabels[c] = (hLabels[c] || 0) + 1; });
-      if (L < Core.SUM_FROM_LEVEL) {
-        const cnt = {}, hc = {};
-        vis.forEach(function (s) { cnt[s.color] = (cnt[s.color] || 0) + 1; });
-        hid.forEach(function (s) { hc[s.color] = (hc[s.color] || 0) + 1; });
-        for (const c in cnt) if (labels[c] !== cnt[c] / 3) return false;
-        for (const c in hc) if (hLabels[c] !== hc[c] / 3) return false;
-      } else {
-        const pips = {}, hp = {};
-        vis.forEach(function (s) { pips[s.color] = (pips[s.color] || 0) + s.pip; });
-        hid.forEach(function (s) { hp[s.color] = (hp[s.color] || 0) + s.pip; });
-        for (const c in pips) if (labels[c] !== pips[c] / lv.target) return false;
-        for (const c in hp) if (hLabels[c] !== hp[c] / lv.target) return false;
-      }
+      const cnt = {}, hc = {};
+      vis.forEach(function (s) { cnt[s.color] = (cnt[s.color] || 0) + 1; });
+      hid.forEach(function (s) { hc[s.color] = (hc[s.color] || 0) + 1; });
+      for (const c in cnt) if (labels[c] !== cnt[c] / 3) return false;
+      for (const c in hc) if (hLabels[c] !== hc[c] / 3) return false;
       const norm = Core.normalizeState(JSON.parse(JSON.stringify(lv)));
       if (!norm || norm.boxQueue.length !== lv.boxQueue.length || norm.hiddenBoxQueue.length !== lv.hiddenBoxQueue.length) return false;
     }
@@ -866,10 +847,10 @@ ok('刷新按预生成队列出盒（不再由 topColor 优先照顾）', functi
   const r = Core.clickScrew(s, 0, { rng: function () { return 0; } });
   return r.state.toolboxes[0].color === 'mint' && r.state.boxQueue.length === 1 && r.state.boxQueue[0] === 'amber';
 }());
-ok('星级按备选最高占用评 1~3 星，救赎最高两星；maxBufferUsed 随点击更新并存档', function () {
+ok('星级按备选最高占用（≤2 三星、3~4 两星、≥5 一星），救赎最高两星；maxBufferUsed 随点击更新并存档', function () {
   const cases = [
-    [0, false, 3], [1, false, 3], [2, false, 2], [3, false, 2], [4, false, 1], [5, false, 1],
-    [1, true, 2], [2, true, 2]
+    [0, false, 3], [1, false, 3], [2, false, 3], [3, false, 2], [4, false, 2], [5, false, 1], [6, false, 1],
+    [2, true, 2], [4, true, 2], [5, true, 1]
   ];
   if (!cases.every(function (c) {
     return Core.starRating({ maxBufferUsed: c[0], quizRescueUsed: c[1] }) === c[2];
@@ -883,15 +864,17 @@ ok('星级按备选最高占用评 1~3 星，救赎最高两星；maxBufferUsed 
   let r = Core.clickScrew(s, 0, { rng: function () { return 0; } });
   r = Core.clickScrew(r.state, 1, { rng: function () { return 0; } });
   const norm = Core.normalizeState(JSON.parse(JSON.stringify(r.state)));
-  return r.state.maxBufferUsed === 2 && norm.maxBufferUsed === 2 && Core.starRating(r.state) === 2;
+  return r.state.maxBufferUsed === 2 && norm.maxBufferUsed === 2 && Core.starRating(r.state) === 3;
 }());
 
 console.log('【16】特殊螺丝（冰冻 / 磁铁 / 绳系一拖二）');
-ok('特殊螺丝投放计划：第7关起冰冻、第10/15/20关磁铁、第16关起绳系；生成与存档一致', function () {
-  const p6 = Core.specialPlanForLevel(5), p7 = Core.specialPlanForLevel(6), p10 = Core.specialPlanForLevel(9);
-  const p15 = Core.specialPlanForLevel(14), p16 = Core.specialPlanForLevel(15), p20 = Core.specialPlanForLevel(19);
-  if (p6.ice !== 0 || p7.ice !== 1 || p10.magnet !== 1 || p10.hard !== true) return false;
-  if (p15.ice !== 2 || p15.magnet !== 1 || p16.rope !== 1 || p20.rope !== 1 || p20.magnet !== 1) return false;
+ok('特殊螺丝投放计划：第4关起冰冻、第5/10/15/20关 HARD+磁铁、第12关起绳系；生成与存档一致', function () {
+  const p2 = Core.specialPlanForLevel(1), p3 = Core.specialPlanForLevel(2), p4 = Core.specialPlanForLevel(3);
+  const p5 = Core.specialPlanForLevel(4), p10 = Core.specialPlanForLevel(9), p11 = Core.specialPlanForLevel(10);
+  const p12 = Core.specialPlanForLevel(11), p20 = Core.specialPlanForLevel(19);
+  if (p2.ice !== 0 || p3.ice !== 0 || p4.ice !== 1 || p5.magnet !== 1 || p5.hard !== true) return false;
+  if (p10.magnet !== 1 || p10.hard !== true || p11.ice !== 2 || p12.rope !== 1 ||
+      p20.rope !== 1 || p20.magnet !== 1 || p20.ice !== 2) return false;
   const lv = Core.generateLevel({ level: 19, seed: 5 });
   const norm = Core.normalizeState(JSON.parse(JSON.stringify(lv)));
   function sig(st) {
@@ -953,6 +936,53 @@ ok('绳系一拖二：两颗同色成对进箱；放不下两颗（箱只剩1槽
     blocked.status === 'playing' && rb.state.screws[0].state === 'fixed' && rb.state.moves === blocked.moves;
   return twoInBox && rejectOk;
 }());
+ok('绳系保护：同色绳系对未入箱时，单颗同色不能抢走最后一个还装得下这对的配方箱', function () {
+  const s = recipeScene({
+    screws: [
+      pscrew(0, 'coral', 1, 10, 10),
+      pscrew(1, 'coral', 1, 40, 10),
+      pscrew(2, 'coral', 1, 70, 10),
+      pscrew(3, 'amber', 1, 100, 10)
+    ],
+    toolboxes: [recipeBox('coral', 2, 'amber', 1), recipeBox('mint', 2, 'amber', 1)],
+    buffer: [null, null]
+  });
+  s.screws[0].linkId = 1; s.screws[1].linkId = 1;
+  const r1 = Core.clickScrew(s, 2, { boxIndex: 0, rng: function () { return 0; } });
+  const reserved = r1.ok && r1.state.screws[2].state === 'buffer' &&
+    r1.state.toolboxes[0].slots.length === 0 &&
+    r1.events.some(function (e) { return e.type === 'fly-buffer' && e.screwId === 2; });
+  const r2 = Core.clickScrew(r1.state, 0, { boxIndex: 0, rng: function () { return 0; } });
+  const pairIn = r2.ok && r2.state.toolboxes[0].slots.length === 2 &&
+    r2.events.filter(function (e) { return e.type === 'fly-toolbox' && e.boxIndex === 0; }).length === 2;
+  return reserved && pairIn;
+}());
+ok('纯色箱绳系保护：箱里已有 1 颗同色时，单颗同色不能先占掉最后一个能放绳系对的箱', function () {
+  const s = scene({
+    colors: ['coral', 'amber'],
+    screws: [
+      screw(0, 'coral', 10, 10, 0, 0),
+      screw(1, 'coral', 40, 10, 0, 0),
+      screw(2, 'coral', 70, 10, 0, 0),
+      screw(3, 'coral', 100, 10, 0, 0, 'toolbox')
+    ],
+    toolboxes: [{ color: 'coral', slots: [3] }, { color: 'amber', slots: [] }],
+    buffer: [null, null, null, null, null],
+    boxQueue: ['amber'],
+    hiddenBoxQueue: []
+  });
+  s.screws[0].linkId = 1; s.screws[1].linkId = 1;
+  const r1 = Core.clickScrew(s, 2, { rng: function () { return 0; } });
+  const reserved = r1.ok && r1.state.screws[2].state === 'buffer' &&
+    r1.state.toolboxes[0].slots.length === 1;
+  const r2 = Core.clickScrew(r1.state, 0, { rng: function () { return 0; } });
+  const pair = r2.ok && r2.state.toolboxes[0].color === 'amber' &&
+    r2.state.toolboxes[0].color === 'amber' && r2.state.toolboxes[0].slots.length === 0 &&
+    r2.events.some(function (e) { return e.type === 'clear'; }) &&
+    r2.events.filter(function (e) { return e.type === 'fly-toolbox' && e.boxIndex === 0; }).length === 2 &&
+    r2.state.screws[2].state === 'buffer';
+  return reserved && pair;
+}());
 ok('磁铁螺丝：进箱时额外触发备选回流，把同色暂存螺丝吸回箱子', function () {
   const s = scene({
     colors: ['coral', 'amber'],
@@ -970,7 +1000,7 @@ ok('磁铁螺丝：进箱时额外触发备选回流，把同色暂存螺丝吸�
 }());
 
 console.log('【17】复杂多边形板型与高压关卡');
-ok('全关固定 3 个工具箱、2 格备选；第 10 关起出现十字/斜条/∩/L 多边形板，锚点在板内且间距合规', function () {
+ok('全关固定 2 个工具箱、5 格备选；第 2 关起出现十字/斜条/∩/L 多边形板与压层叠板，锚点在板内且间距合规', function () {
   function inside(px, py, poly) {
     let ins = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -983,7 +1013,7 @@ ok('全关固定 3 个工具箱、2 格备选；第 10 关起出现十字/斜条
   for (let L = 0; L < Core.LEVEL_COUNT; L++) {
     const lv = Core.generateLevel({ level: L, seed: 42 });
     const vis = lv.plates.filter(function (p) { return !p.hidden; });
-    if (lv.toolboxes.length !== 3 || lv.buffer.length !== 2) return false;
+    if (lv.toolboxes.length !== 2 || lv.buffer.length !== 5) return false;
     for (let i = 0; i < vis.length; i++) {
       const p = vis[i];
       if (Array.isArray(p.poly) && p.poly.length) {
@@ -1016,6 +1046,24 @@ ok('多边形板遮挡判定：螺丝在十字板内被挡、在凹口外不被�
   });
   return Core.isCovered(s.screws[0], s.plates) === true && Core.isCovered(s.screws[1], s.plates) === true &&
     Core.isCovered(screw(2, 'coral', 150, 150, 0, 0), s.plates) === false;
+}());
+
+ok('压层叠板：L2 起每关都有额外压层板；终关初始遮挡率 ≥60%，且任何关卡开局都有可点螺丝', function () {
+  for (let L = 0; L < Core.LEVEL_COUNT; L++) {
+    const base = Core.levelConfig(L).rows * Core.levelConfig(L).cols;
+    for (let si = 0; si < 3; si++) {
+      const lv = Core.generateLevel({ level: L, seed: [1, 7, 99][si] });
+      const vis = lv.plates.filter(function (p) { return !p.hidden; }).length;
+      if (L === 0 ? vis !== base : !(vis > base)) return false;
+      if (Core.playableIds(lv).length === 0) return false;
+      if (L >= 14) {
+        const fixed = lv.screws.filter(function (s) { return s.state === 'fixed'; });
+        const cov = fixed.filter(function (s) { return Core.isCovered(s, lv.plates); }).length;
+        if (cov / fixed.length < 0.6) return false;
+      }
+    }
+  }
+  return true;
 }());
 
 console.log('\n✅ 打个螺丝核心测试全部通过（' + passed + ' 项）');

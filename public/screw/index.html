@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#eef3ff">
-  <meta name="description" content="打个螺丝：拆下木板上的螺丝；前 5 关同色 3 颗消除，第 6 关起点数凑满，第 11 关起双色配方。">
+  <meta name="description" content="打个螺丝：拆下木板上的螺丝，同色送进对应纯色工具箱，集满 3 颗消除并刷新下一色；2 个工具箱、5 格备选，还有冰冻、磁铁、绳系与救赎答题。">
   <title>打个螺丝 · 轻量游戏站</title>
   <link rel="stylesheet" href="../ui-foundation.css?v=d47fcd10d2e3">
   <link rel="stylesheet" href="screw.css?v=1aea0094e208">
-  <script src="screw_core.js?v=acdd14ae4ae7" defer></script>
-  <script src="game.js?v=8b9f86c5af86" defer></script>
+  <script src="screw_core.js?v=a95874d4d2e1" defer></script>
+  <script src="game.js?v=0e1d7a7d19ab" defer></script>
 </head>
 <body class="screw-page">
   <main class="screw-shell">
@@ -24,15 +24,15 @@
       <div class="hero-copy">
         <span class="eyebrow">Screw Jam</span>
         <h1 id="screwHeroTitle">打个螺丝</h1>
-        <p>拆下木板上的螺丝，按颜色和点数送进工具箱；前 5 关同色 3 颗消除，第 6 关起点数凑满，第 11 关起双色配方。</p>
+        <p>拆下木板上的螺丝，同色送进对应的纯色工具箱：集满 3 颗消除并换上下一个颜色；颜色对不上就先去 5 格备选区等箱子。</p>
       </div>
     </section>
 
     <section class="screw-stage ui-panel" aria-label="游戏区">
       <div class="screw-toolbar">
         <div class="screw-legend">
-          <span><i class="legend-dot legend-toolbox"></i>工具箱：凑满配方即消除</span>
-          <span><i class="legend-dot legend-buffer"></i>备选区：固定 2 格</span>
+          <span><i class="legend-dot legend-toolbox"></i>工具箱：同色 3 颗消除</span>
+          <span><i class="legend-dot legend-buffer"></i>备选区：固定 5 格</span>
         </div>
         <div class="screw-toolbar-actions">
           <button type="button" id="screwOpenLevels" class="ui-button ui-button--secondary">选关</button>
@@ -88,16 +88,13 @@
     <section class="screw-help ui-panel" aria-labelledby="screwHelpTitle">
       <h2 id="screwHelpTitle">怎么玩</h2>
       <ol>
-        <li>点击没有被上层木板压住的螺丝，它会飞向同色工具箱。横板常钉左、中、右 3 颗螺丝：拆掉中间和一侧后，木板会以剩下的那颗为支点，按重心垂到正下方（可能竖直或斜挂，仍固定）；全部拆光才整块掉落，解锁下面的螺丝。</li>
-        <li>前 5 关：工具箱装满 3 颗同色螺丝即消除，并刷新一个新颜色等待。</li>
-        <li>第 6~10 关（点数规则）：每颗螺丝带 1~3 点，同色工具箱显示目标点数（6 或 7）。同色螺丝的点数加起来「刚好等于目标」才消除；会超出余量的螺丝只能先进备选区。</li>
-        <li>第 11 关起（双色配方）：每个工具箱显示两种颜色各自的点数需求，如「红 2/2 · 青 0/4」。先点一下工具箱把它选为目标箱（金边高亮），再点螺丝——只有目标箱还需要的颜色、且点数不超过余量才会飞入，否则先进备选区；两色都凑满才消除并补下一个配方。</li>
-        <li>备选区固定 2 格（答对救赎题后可临时 +1 格）；暂存不了就失败。新箱刷出、余量足够时，备选区的螺丝会自动回流。</li>
-        <li>20 个关卡逐步加大棋盘、增加颜色与复杂板型；全关固定 3 个工具箱、2 格备选。第 11 关起还要求你在多个配方箱之间分配同色螺丝；后期快没螺丝可拆时会自动解锁隐藏层，保持"还有希望"。</li>
+        <li>点击没有被上层木板压住的螺丝，它会飞向目标工具箱。横板常钉左、中、右 3 颗螺丝：拆掉中间和一侧后，木板会以剩下的那颗为支点，按重心垂到正下方（可能竖直或斜挂，仍固定）；全部拆光才整块掉落，解锁下面的螺丝。</li>
+        <li>工具箱是纯色的，台面上同时只有 2 个（2 种颜色）：点任意一颗没被压住的螺丝，它会自动飞进同色工具箱；箱里集满 3 颗同色就消除，并换上下一个颜色的箱子。颜色不在当前任一工具箱里的螺丝，会先飞进备选区（固定 5 格）暂存，等新箱子刷出同色时自动回流进箱。</li>
+        <li>备选区 5 格全占满、且当前没有箱子能收下这颗螺丝就失败；所以点螺丝前先看箱子颜色和备选余量。备选区占用越少，通关评分越高。</li>
+        <li>通关按备选最高占用评星：最高只占 ≤2 格三星、3~4 格两星、≥5 格一星；用过救赎题最高两星。</li>
         <li>本应失败时（备选区塞满且无箱可收）会弹出「救赎题」：题目按当前盘面自动生成；答对则本关备选格 +1 并收下这颗螺丝（每关一次）；答错或放弃就按原规则结束本局，不会追加额外惩罚。</li>
-        <li>特殊螺丝（晚关渐入）：第 7 关起有冰冻螺丝（右下角显示层数，每送 1 颗其它螺丝进箱解 1 层，3 层解冻）；第 10 / 15 / 20 关有磁铁螺丝（金环，进箱时额外触发一次备选回流）；第 16 关起有绳系一拖二（麻绳连两颗同色螺丝，必须一起进箱或成对进备选区）。</li>
-        <li>第 10 关起木板升级为十字、斜长条、∩ 形、L 形等复杂多边形并叠得更密；第 16 关起再叠加绳系一拖二，第 20 关还叠加冰冻/绳系/磁铁。</li>
-        <li>通关按备选最高占用评星：最高只占 ≤1 格三星、2~3 格两星、≥4 格一星；用过救赎题最高两星。</li>
+        <li>特殊螺丝：第 4 关起有冰冻螺丝（第 11 关起 2 颗；每送 1 颗其它螺丝进箱解 1 层，3 层解冻）；第 5 / 10 / 15 / 20 关为 HARD 并带磁铁螺丝（进箱时额外触发一次备选回流）；第 12 关起有绳系一拖二（两颗同色必须一起进箱或成对进备选区）。</li>
+        <li>第 2 关起就出现十字、斜长条、∩ 形、L 形等大块复杂多边形板（越往后占比越高、板子越大）；并且从格缝处额外压一层板（越往后叠得越深、越密），很多螺丝被两层以上木板压住，拆一颗掉一块会连带露出下面的螺丝。后期快没螺丝可拆时会自动解锁隐藏层，保持“还有希望”。</li>
       </ol>
     </section>
   </main>

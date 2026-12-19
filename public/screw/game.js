@@ -45,7 +45,9 @@
 
   // levelData.js 布局常量（逻辑坐标）
   const BOX_Y = 170, BOX_W = 140, BOX_H = 90, BOX_GAP = 16;
-  const BUFFER_HOLE_R = 36, BUFFER_GAP = 26, BUFFER_CY = 310, BUFFER_PAD_X = 28, BUFFER_PAD_Y = 22;
+  // 底部备选区托盘：参考 Screw Jam 的独立托盘——口径放大到 46（螺丝半径 24 的约 1.9 倍），
+  // 面板 584×136，5 个洞排开占满中下部，视觉分量与上方两个工具箱平衡。
+  const BUFFER_HOLE_R = 46, BUFFER_GAP = 18, BUFFER_CY = 308, BUFFER_PAD_X = 26, BUFFER_PAD_Y = 22;
   const PLAY_TOP = 400, PLAY_BOTTOM = 1240, PLAY_LEFT = 50, PLAY_RIGHT = 670;
   // 可见裁剪区：比摆放区略放宽，留出悬挂摆动余量（底部到画布底，垂出部分自然出画）。
   const CLIP_LEFT = 24, CLIP_TOP = 372, CLIP_RIGHT = 696, CLIP_BOTTOM = 1280;
@@ -147,8 +149,8 @@
   // 四章主题：每 5 关一章
   const CHAPTERS = [
     '第一章 · 木匠入门',
-    '第二章 · 点数精算',
-    '第三章 · 配方调度',
+    '第二章 · 纯色轮转',
+    '第三章 · 叠板迷宫',
     '第四章 · 冰索大师'
   ];
 
@@ -240,10 +242,10 @@
     quizCtx = null; hideQuiz();
     hideLevelSelect(); hideResult(); saveState();
     setHint(state.rule === 'recipe'
-      ? '第 ' + (level + 1) + ' 关 · 点工具箱选目标，用双色螺丝凑配方'
+      ? '第 ' + (level + 1) + ' 关 · 先点工具箱选目标，再点配方需要的颜色凑满 3 颗'
       : (state.rule === 'sum'
         ? '第 ' + (level + 1) + ' 关 · 同色螺丝点数凑满 ' + state.target + ' 才消除'
-        : '第 ' + (level + 1) + ' 关 · 点击未被压住的螺丝'));
+        : '第 ' + (level + 1) + ' 关 · 点未被压住的螺丝，同色会飞进对应工具箱'));
     startLoop();
   }
   function newGame() { startLevel(state ? (state.level || 0) : 0); }
@@ -273,7 +275,7 @@
         const g = boxGeom(i, total);
         if (px >= g.cx - g.w / 2 - sc(6) && px <= g.cx + g.w / 2 + sc(6) &&
             py >= g.cy - g.h / 2 - sc(6) && py <= g.cy + g.h / 2 + sc(4)) {
-          if (selectedBox !== i) setHint('已选目标箱 · 点它需要的颜色和点数');
+          if (selectedBox !== i) setHint('已选目标箱 · 点它配方里需要的颜色螺丝');
           selectedBox = i;
           return;
         }
@@ -397,7 +399,7 @@
   }
   // 备选格布局：≥7 格（救赎 +1 后）时自动缩小圆洞与间距，保证仍在画布内。
   function bufferLayout(n) {
-    if (n >= 7) return { r: 32, gap: 18, padX: 24, padY: 20, cy: BUFFER_CY };
+    if (n >= 7) return { r: 34, gap: 12, padX: 20, padY: 18, cy: BUFFER_CY };
     return { r: BUFFER_HOLE_R, gap: BUFFER_GAP, padX: BUFFER_PAD_X, padY: BUFFER_PAD_Y, cy: BUFFER_CY };
   }
   function bufferHolePos(slot) {
@@ -781,7 +783,7 @@
       });
       ctx.save();
       if (isRecipe) {
-        // 配方箱：深色卡片 + 顶部双色条（显示配方由哪两种颜色组成）
+        // 配方箱：深色卡片 + 顶部混色条（按配方颜色比例分段，2 色或 3 色）
         ctx.fillStyle = '#232741';
         roundRect(bodyX, bodyY, g.w, bodyH, sc(12)); ctx.fill();
         if (hasRecipe) {
@@ -814,25 +816,30 @@
           ctx.font = '500 ' + Math.round(sc(14)) + 'px sans-serif';
           ctx.fillText('等待配方', g.cx, g.cy + sc(10));
         } else {
-          const rows = box.recipe.slice(0, 2);
+          const rows = box.recipe.slice(0, 3);
+          const dense = rows.length >= 3;
+          const rowGap = sc(dense ? 14 : 22);
+          const firstY = dense ? g.cy - sc(12) : g.cy - sc(4);
+          const dotR = sc(dense ? 7 : 8);
+          const rowFont = '700 ' + Math.round(sc(dense ? 13 : 14)) + 'px sans-serif';
           let totalFilled = 0, totalNeed = 0;
           rows.forEach(function (n, i) {
-            const y = g.cy + (i === 0 ? -sc(4) : sc(18));
+            const y = firstY + i * rowGap;
             const filled = Math.min(n.need, recipeFilledLocal(box, n.color));
             totalFilled += filled; totalNeed += n.need;
             const dotX = g.cx - sc(42);
             ctx.fillStyle = colorHex(n.color);
-            ctx.beginPath(); ctx.arc(dotX, y, sc(8), 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(dotX, y, dotR, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = sc(1.5);
-            ctx.beginPath(); ctx.arc(dotX, y, sc(8), 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(dotX, y, dotR, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = 'rgba(255,255,255,0.55)';
-            ctx.beginPath(); ctx.arc(dotX - sc(2.5), y - sc(2.5), sc(2), 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(dotX - dotR * 0.3, y - dotR * 0.3, dotR * 0.25, 0, Math.PI * 2); ctx.fill();
             ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-            ctx.font = '700 ' + Math.round(sc(14)) + 'px sans-serif';
+            ctx.font = rowFont;
             ctx.fillStyle = '#ffffff';
             ctx.fillText(colorCn(n.color) + ' ' + filled + '/' + n.need, g.cx - sc(28), y + sc(0.5));
           });
-          const bw = g.w - sc(30), bh = sc(7), bx = g.cx - bw / 2, by = g.cy + g.h / 2 - sc(19);
+          const bw = g.w - sc(30), bh = sc(7), bx = g.cx - bw / 2, by = g.cy + g.h / 2 - sc(17);
           ctx.fillStyle = 'rgba(0,0,0,0.35)';
           roundRect(bx, by, bw, bh, sc(3.5)); ctx.fill();
           const ratio = Math.max(0, Math.min(1, totalFilled / (totalNeed || 1)));
@@ -1342,7 +1349,7 @@
     ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(cx, cy, r * 0.6, 0, Math.PI * 2); ctx.fill();
-    if (Number.isFinite(pip) && pip > 0) {
+    if (state && state.showPips && Number.isFinite(pip) && pip > 0) {
       // 点数规则：螺丝头中央显示点数（1~3）
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -1386,9 +1393,9 @@
     ctx.font = '400 18px sans-serif';
     const w = ctx.measureText(hintText).width + 32;
     ctx.fillStyle = '#222639';
-    roundRect((VIEW_W - w) / 2, sy(355), w, sc(36), sc(18)); ctx.fill();
+    roundRect((VIEW_W - w) / 2, sy(388), w, sc(36), sc(18)); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(hintText, VIEW_W / 2, sy(373));
+    ctx.fillText(hintText, VIEW_W / 2, sy(406));
     ctx.restore();
   }
 
@@ -1415,9 +1422,7 @@
         card.type = 'button';
         card.className = 'screw-level' + (unlocked ? '' : ' is-locked') + (best ? ' is-cleared' : '') + (plan.hard ? ' is-hard' : '');
         card.disabled = !unlocked;
-        const sumT = Core.sumTargetForLevel(i);
-        const ruleTag = sumT ? (i >= Core.RECIPE_FROM_LEVEL ? ' · 配方' + sumT + '点' : ' · 凑' + sumT + '点') : '';
-        const meta = (cfg.rows * cfg.cols) + ' 板 · ' + cfg.colorCount + ' 色' + ruleTag;
+        const meta = cfg.colorCount + ' 色 · ' + cfg.toolboxCount + ' 箱 · ' + cfg.bufferCap + ' 备选';
         const stars = progress.bestStars && progress.bestStars[String(i)];
         const starsHtml = stars ? '<span class="lv-stars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</span>' : '';
         const tags = [];

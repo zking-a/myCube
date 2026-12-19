@@ -52,26 +52,26 @@
    * 约束：colorCount > toolboxCount（策略压力）；颜色袋每色可被3整除（可解）。
    */
   const LEVELS = [
-    { rows: 2, cols: 2, colorCount: 3, toolboxCount: 3, bufferCap: 2, rescueAt: 0 },   // 1 秒过新手村
-    { rows: 3, cols: 3, colorCount: 4, toolboxCount: 3, bufferCap: 2, rescueAt: 0 },   // 2 断崖
-    { rows: 3, cols: 3, colorCount: 5, toolboxCount: 3, bufferCap: 2, rescueAt: 0 },
-    { rows: 4, cols: 3, colorCount: 5, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
-    { rows: 4, cols: 3, colorCount: 6, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
-    { rows: 5, cols: 3, colorCount: 6, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
-    { rows: 5, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 4 },
-    { rows: 6, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },
-    { rows: 6, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },   // 备选收紧
-    { rows: 6, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },
-    { rows: 4, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 5 },
-    { rows: 4, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },
-    { rows: 4, cols: 3, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },
-    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },
-    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },   // 极紧备选
-    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 6 },   // 只 2 个可用箱
-    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 7 },
-    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 7 },
-    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 7 },
-    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 3, bufferCap: 2, rescueAt: 8 }    // 终关
+    { rows: 2, cols: 3, colorCount: 3, toolboxCount: 2, bufferCap: 5, rescueAt: 0 },   // 1 经典入门（6 板）
+    { rows: 3, cols: 3, colorCount: 4, toolboxCount: 2, bufferCap: 5, rescueAt: 0 },   // 2 断崖 + 大板型
+    { rows: 3, cols: 3, colorCount: 5, toolboxCount: 2, bufferCap: 5, rescueAt: 0 },   // 3 点数入门
+    { rows: 3, cols: 4, colorCount: 5, toolboxCount: 2, bufferCap: 5, rescueAt: 4 },   // 4 冰冻
+    { rows: 4, cols: 3, colorCount: 6, toolboxCount: 2, bufferCap: 5, rescueAt: 4 },   // 5 HARD + 磁铁
+    { rows: 4, cols: 3, colorCount: 6, toolboxCount: 2, bufferCap: 5, rescueAt: 4 },   // 6 点数 7
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 5 },   // 7
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 5 },   // 8 双色配方入门
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 5 },   // 9
+    { rows: 4, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 5 },   // 10 HARD + 磁铁
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 6 },   // 11 冰冻×2
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 6 },   // 12 绳系一拖二
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 6 },   // 13
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 6 },   // 14
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 6 },   // 15 HARD + 磁铁
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 7 },   // 16
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 7 },   // 17
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 7 },   // 18
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 7 },   // 19
+    { rows: 5, cols: 4, colorCount: 7, toolboxCount: 2, bufferCap: 5, rescueAt: 8 }    // 20 HARD + 磁铁
   ];
   const LEVEL_COUNT = LEVELS.length;
 
@@ -84,14 +84,10 @@
    *  - 可解性：生成时按「颜色 + 目标点数」整组构造每颗螺丝的点数，按层（可见/隐藏）各自成组；
    *    每个颜色每层的总点数都是目标点数的整数倍，且可按组恰好凑完。
    */
-  const SUM_FROM_LEVEL = 5;
-  const RECIPE_FROM_LEVEL = 10;   // 第 11 关起（索引 10）切到「跨色配方箱」：双色需求 + 玩家选箱
+  const SUM_FROM_LEVEL = 2;
+  const RECIPE_FROM_LEVEL = 2;   // 仅保留常量供旧存档/显式 rule:'recipe' 兼容；自动流程统一纯色箱
   function sumTargetForLevel(levelIndex) {
-    const lv = Number.isFinite(levelIndex) ? Math.max(0, Math.floor(levelIndex)) : 0;
-    if (lv < SUM_FROM_LEVEL) return 0;
-    if (lv <= 8) return 6;
-    if (lv <= 13) return 7;
-    return 8;
+    return 0;   // 自动流程只走纯色箱（同色 3 颗消除），不再自动切点数/混色配方
   }
 
   /**
@@ -102,11 +98,12 @@
    */
   function specialPlanForLevel(levelIndex) {
     const lv = Number.isFinite(levelIndex) ? Math.max(0, Math.floor(levelIndex)) : 0;
+    const hard = lv === 4 || lv === 9 || lv === 14 || lv === 19;
     return {
-      ice: lv >= 6 ? (lv >= 14 ? 2 : 1) : 0,
-      rope: lv >= 15 ? 1 : 0,
-      magnet: (lv === 9 || lv === 14 || lv === 19) ? 1 : 0,
-      hard: lv === 9 || lv === 14 || lv === 19
+      ice: lv >= 3 ? (lv >= 10 ? 2 : 1) : 0,
+      rope: lv >= 11 ? 1 : 0,
+      magnet: hard ? 1 : 0,
+      hard: hard
     };
   }
 
@@ -136,12 +133,44 @@
     return out;
   }
 
+  /** 重叠密度系数（0.3→1）：越往后板子越大、砖缝错位越夸张、上下叠压越深，遮挡变化更难一眼看清。 */
+  function overlapDensity(levelIndex) {
+    if (levelIndex < 0) return 0.55;
+    return clamp(0.30 + levelIndex * 0.05, 0.30, 1);
+  }
+
   /** 按关卡阶段挑板型：前期多横梁少竖板（先教会「拆螺丝→整条落下」），后期三型混搭。 */
   function pickShape(level, rng) {
     const lv = Number.isFinite(level) ? level : 6;
-    if (lv >= 9) {
-      // 第 10 关起混入参考高难关的复杂板型（十字 / 斜长条 / ∩ / L）
+    if (lv >= 1) {
       const r = rng();
+      if (lv <= 1) {
+        if (r < 0.10) return 'plus';
+        if (r < 0.34) return 'bar';
+        if (r < 0.42) return 'u';
+        if (r < 0.50) return 'l';
+        if (r < 0.62) return 'beam';
+        if (r < 0.78) return 'plank';
+        return 'block';
+      }
+      if (lv <= 4) {
+        if (r < 0.10) return 'plus';
+        if (r < 0.34) return 'bar';
+        if (r < 0.44) return 'u';
+        if (r < 0.54) return 'l';
+        if (r < 0.66) return 'beam';
+        if (r < 0.82) return 'plank';
+        return 'block';
+      }
+      if (lv <= 8) {
+        if (r < 0.18) return 'plus';
+        if (r < 0.44) return 'bar';
+        if (r < 0.56) return 'u';
+        if (r < 0.68) return 'l';
+        if (r < 0.78) return 'beam';
+        if (r < 0.86) return 'plank';
+        return 'block';
+      }
       if (r < 0.24) return 'plus';
       if (r < 0.50) return 'bar';
       if (r < 0.64) return 'u';
@@ -150,8 +179,8 @@
       if (r < 0.92) return 'plank';
       return 'block';
     }
-    const beamChance = lv <= 1 ? 0.42 : 0.26;
-    const plankChance = lv <= 1 ? 0 : 0.2;
+    const beamChance = lv <= 0 ? 0.42 : 0.26;
+    const plankChance = lv <= 0 ? 0 : 0.2;
     const r = rng();
     if (r < beamChance) return 'beam';
     if (r < beamChance + plankChance) return 'plank';
@@ -184,9 +213,10 @@
    * 生成参考高难关的复杂多边形板（相对板心的多边形与螺丝锚点）。
    * 锚点均满足：在本板多边形内、离边留 ≥24（螺丝半径）、相互间距 >56。
    */
-  function buildComplexPlate(shape, count, gridW, gridH, rng) {
+  function buildComplexPlate(shape, count, gridW, gridH, rng, density) {
+    const d = Number.isFinite(density) ? density : 0.6;
     if (shape === 'plus') {
-      const S = clamp(gridW * (1.5 + rng() * 0.25), 290, 350);
+      const S = clamp(gridW * (1.50 + 0.52 * d + rng() * 0.20), 295, 386);
       const a = S * 0.17, b = S / 2;
       const poly = [
         [-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a],
@@ -200,7 +230,7 @@
       return { w: S, h: S, poly: poly, anchors: slots.slice(0, clamp(count, 5, 8)) };
     }
     if (shape === 'bar') {
-      const L = clamp(gridW * (1.45 + rng() * 0.3), 270, 340);
+      const L = clamp(gridW * (1.42 + 0.52 * d + rng() * 0.24), 285, 388);
       const T = clamp(62 + rng() * 8, 60, 70);
       const ang = (rng() < 0.5 ? 1 : -1) * Math.PI * (0.20 + rng() * 0.15);
       const hw = Math.abs(Math.cos(ang)) * L / 2 + Math.abs(Math.sin(ang)) * T / 2;
@@ -212,8 +242,8 @@
       return { w: hw * 2, h: hh * 2, poly: corners, anchors: anchors };
     }
     if (shape === 'u') {
-      const W = clamp(gridW * 1.2, 230, 280);
-      const H = clamp(W * 0.82, 190, 230);
+      const W = clamp(gridW * (1.20 + 0.36 * d), 235, 334);
+      const H = clamp(W * 0.82, 190, 262);
       const T = clamp(W * 0.24, 54, 64);
       const hw = W / 2, hh = H / 2;
       const poly = [
@@ -226,8 +256,8 @@
       return { w: W, h: H, poly: poly, anchors: anchors };
     }
     // L 形
-    const W = clamp(gridW * 1.15, 230, 270);
-    const H = clamp(W, 225, 270);
+    const W = clamp(gridW * (1.14 + 0.34 * d), 232, 326);
+    const H = clamp(W, 225, 320);
     const T = clamp(W * 0.24, 54, 64);
     const hw = W / 2, hh = H / 2;
     const poly = [
@@ -372,6 +402,33 @@
     return { pieces: shuffled(pieces, rng), recipes: shuffled(recipes, rng) };
   }
 
+  /** 混色配方（无点数）：每箱 3 颗螺丝，配方是颜色搭配（2+1 或 1+1+1），所有螺丝 pip 固定为 1。 */
+  function buildColorRecipePieces(colors, count, rng) {
+    if (!count) return { pieces: [], recipes: [] };
+    const recipes = [];
+    const pieces = [];
+    let remain = count;
+    while (remain > 0) {
+      const size = Math.min(3, remain);
+      remain -= size;
+      const order = shuffled(colors, rng);
+      let needs;
+      if (size === 3) {
+        if (rng() < 0.62 || order.length < 3) needs = [{ color: order[0], need: 2 }, { color: order[1], need: 1 }];
+        else needs = [{ color: order[0], need: 1 }, { color: order[1], need: 1 }, { color: order[2], need: 1 }];
+      } else if (size === 2) {
+        needs = [{ color: order[0], need: 1 }, { color: order[1], need: 1 }];
+      } else {
+        needs = [{ color: order[0], need: 1 }];
+      }
+      needs.forEach(function (n) {
+        for (let k = 0; k < n.need; k++) pieces.push({ color: n.color, pip: 1 });
+      });
+      recipes.push({ needs: needs.map(function (n) { return { color: n.color, need: n.need }; }) });
+    }
+    return { pieces: shuffled(pieces, rng), recipes: shuffled(recipes, rng) };
+  }
+
   function cloneRecipe(recipe) {
     if (!recipe || !Array.isArray(recipe.needs) || !recipe.needs.length) return null;
     return { needs: recipe.needs.map(function (n) { return { color: n.color, need: n.need }; }) };
@@ -395,11 +452,23 @@
     return box;
   }
 
-  /** 经典规则：每个「同色 3 颗」组对应一个盒子颜色标签（可见层/隐藏层分别取）。 */
+  /** 经典规则：每个「同色 3 颗」组对应一个盒子颜色标签；贪心打散且相邻两盒不撞色（两个箱子同时在场颜色不重复）。 */
   function classicBoxLabels(colorBag, start, count, rng) {
+    const pool = [];
+    for (let i = start; i < start + count; i += 3) pool.push(colorBag[i]);
     const labels = [];
-    for (let i = start; i < start + count; i += 3) labels.push(colorBag[i]);
-    return shuffled(labels, rng);
+    let guard = 0;
+    while (pool.length && guard++ < 500) {
+      let idx = -1;
+      for (let t = 0; t < 24; t++) {
+        const k = Math.floor(rng() * pool.length) % pool.length;
+        if (pool[k] !== labels[labels.length - 1] || pool.length === 1) { idx = k; break; }
+      }
+      if (idx < 0) idx = pool.findIndex(function (c) { return c !== labels[labels.length - 1]; });
+      if (idx < 0) idx = 0;
+      labels.push(pool.splice(idx, 1)[0]);
+    }
+    return labels;
   }
 
   /** 点数规则：某颜色本层总点数 / 目标点数 = 该颜色的盒子数量，生成可预告的盒子颜色队列。 */
@@ -417,23 +486,24 @@
     return shuffled(labels, rng);
   }
 
-  /** 各板型的宽高（720×1280 逻辑空间）；横梁宽扁、竖板窄高、方块近方。 */
-  function plateSize(shape, count, gridW, gridH, rng) {
+  /** 各板型的宽高（720×1280 逻辑空间）；按重叠密度放大板面：板宽/板高普遍超过格宽/格高，形成上下左右叠压。 */
+  function plateSize(shape, count, gridW, gridH, rng, density) {
+    const d = Number.isFinite(density) ? density : 0.6;
     if (shape === 'beam') {
       return {
-        w: clamp(gridW * (1.2 + rng() * 0.45), 210, 330),
-        h: clamp(gridH * 0.46, 56, 74)
+        w: clamp(gridW * (1.40 + 0.48 * d + rng() * 0.22), 220, gridW * 2.3),
+        h: clamp(gridH * (0.50 + rng() * 0.10), 58, 88)
       };
     }
     if (shape === 'plank') {
       const h = count >= 3
-        ? clamp(gridH * (1.55 + rng() * 0.4), 214, 266)
-        : clamp(gridH * (1.1 + rng() * 0.3), 150, 206);
-      return { w: clamp(gridW * 0.58, 104, 132), h: h };
+        ? clamp(gridH * (1.40 + 0.60 * d + rng() * 0.24), 210, gridH * 2.2)
+        : clamp(gridH * (1.10 + 0.48 * d + rng() * 0.18), 165, gridH * 1.8);
+      return { w: clamp(gridW * (0.55 + 0.20 * d), 112, gridW * 0.95), h: h };
     }
     return {
-      w: clamp(gridW * (0.9 + rng() * 0.14), 196, Math.min(300, gridW * 1.24)),
-      h: clamp(gridH * (1.02 + rng() * 0.14), 100, gridH * 1.2)
+      w: clamp(gridW * (1.00 + 0.52 * d + rng() * 0.20), 200, gridW * 1.85),
+      h: clamp(gridH * (1.05 + 0.50 * d + rng() * 0.22), 130, gridH * 1.9)
     };
   }
 
@@ -501,6 +571,7 @@
       boxQueue: Array.isArray(state.boxQueue) ? state.boxQueue.slice() : undefined,
       hiddenBoxQueue: Array.isArray(state.hiddenBoxQueue) ? state.hiddenBoxQueue.slice() : undefined,
       quizRescueUsed: !!state.quizRescueUsed,
+      showPips: state.showPips === true,
       maxBufferUsed: Number.isFinite(state.maxBufferUsed) ? state.maxBufferUsed : 0,
       moves: state.moves
     };
@@ -566,13 +637,11 @@
     const bufferCap = clamp(opts.bufferCap || (cfg && cfg.bufferCap) || BUFFER_CAPACITY, 2, 8);
     const rescueAt = hasLevel ? (cfg ? cfg.rescueAt : 0) : 0;
     const plateCount = rows * cols;
-    // 规则模式：显式 rule 优先；否则 1~5 关经典、6~10 关单色点数、11~20 关跨色配方。
-    const autoRule = levelIndex < SUM_FROM_LEVEL ? 'classic'
-      : (levelIndex < RECIPE_FROM_LEVEL ? 'sum' : 'recipe');
+    // 规则模式：自动流程统一经典纯色箱（同色 3 颗消除 + 刷新下一色）；recipe/sum 仅保留给显式 opts.rule 兼容。
+    const autoRule = 'classic';
     const rule = (opts.rule === 'classic' || opts.rule === 'sum' || opts.rule === 'recipe') ? opts.rule : autoRule;
-    const target = rule === 'classic'
-      ? 0
-      : clamp(Math.floor(Number.isFinite(opts.target) ? opts.target : (sumTargetForLevel(levelIndex) || 6)), 4, 9);
+    const target = rule === 'classic' ? 0
+      : (rule === 'recipe' ? 3 : clamp(Math.floor(Number.isFinite(opts.target) ? opts.target : 6), 4, 9));
     // 隐藏层螺丝数（保底用）：3 的倍数，配色时一并计入，保证整盘每色可被 3 整除。
     const hiddenCount = rescueAt > 0 ? Math.max(3, Math.min(6, Math.ceil(plateCount * 0.15 / 3) * 3)) : 0;
 
@@ -582,7 +651,7 @@
     const plans = [];
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
-        const shape = pickShape(levelIndex >= 0 ? levelIndex : 6, rng);
+        const shape = pickShape(levelIndex >= 0 ? levelIndex : 0, rng);
         plans.push({
           row: row, col: col, shape: shape,
           layout: shape === 'block' && rng() < 0.42 ? 'arch' : 'row',
@@ -605,10 +674,26 @@
       intro.layout = 'row';
       intro.count = 3;
       intro.locked = true;
+      intro.intro = true;
     }
     plans.forEach(function (p) {
       if (!p.locked) p.count = pickScrewCount(p.shape, rng);
     });
+    // 压层板：在格缝/格间额外叠一层（越往后越多），让下层螺丝成片被上层板压住，
+    // 拆一颗掉一块不再「变化一眼看穿」。额外板的 z 与基础板一起打乱，形成多层交叠。
+    const extraCount = levelIndex >= 1 ? Math.round(plans.length * 0.42 * overlapDensity(levelIndex)) : 0;
+    for (let ei = 0; ei < extraCount; ei++) {
+      const exShape = pickShape(levelIndex, rng);
+      plans.push({
+        row: Math.floor(rng() * rows), col: Math.floor(rng() * cols),
+        shape: exShape,
+        layout: exShape === 'block' && rng() < 0.42 ? 'arch' : 'row',
+        count: pickScrewCount(exShape, rng),
+        locked: false, extra: true,
+        dx: (rng() < 0.5 ? -1 : 1) * (0.30 + rng() * 0.32),
+        dy: (rng() < 0.5 ? -1 : 1) * (0.30 + rng() * 0.32)
+      });
+    }
     const visibleScrews = adjustCountsForTriples(plans, rng);
     const totalScrews = visibleScrews + hiddenCount;
 
@@ -623,8 +708,8 @@
       pieceBag = buildSumPieces(colors, visibleScrews, target, rng)
         .concat(buildSumPieces(colors, hiddenCount, target, rng));
     } else if (rule === 'recipe') {
-      const vis = buildRecipePieces(colors, visibleScrews, target, rng);
-      const hid = hiddenCount > 0 ? buildRecipePieces(colors, hiddenCount, target, rng) : { pieces: [], recipes: [] };
+      const vis = buildColorRecipePieces(colors, visibleScrews, rng);
+      const hid = hiddenCount > 0 ? buildColorRecipePieces(colors, hiddenCount, rng) : { pieces: [], recipes: [] };
       pieceBag = vis.pieces.concat(hid.pieces);
       visibleRecipes = vis.recipes;
       hiddenRecipes = hid.recipes;
@@ -641,24 +726,32 @@
     const screws = [];
     const gridW = (PLAY_RIGHT - PLAY_LEFT) / cols;
     const gridH = (PLAY_BOTTOM - PLAY_TOP) / rows;
+    const density = overlapDensity(levelIndex);
     let screwId = 0;
 
     // 分层：打乱 z 顺序，避免「右下永远在上、左上永远在下」的平铺拼布感；
     // 让上层板交错分布在全盘，遮挡关系更像真实层叠。
     const zOrder = shuffled(plans.map(function (_, i) { return i; }), rng);
     plans.forEach(function (p, i) { p.z = zOrder[i]; });
+    if (levelIndex === 0 && plans.length) {
+      // 第一关教学横板置顶，保证左/中/右三颗螺丝开局都能点
+      const intro = plans.find(function (p) { return p.intro; });
+      const top = plans.reduce(function (best, p) { return p.z > best.z ? p : best; }, plans[0]);
+      if (intro && top !== intro) { const tmp = intro.z; intro.z = top.z; top.z = tmp; }
+    }
 
     plans.forEach(function (plan) {
       const plateId = plates.length;
       let plate, spots;
       if (isComplexShape(plan.shape)) {
-        const built = buildComplexPlate(plan.shape, plan.count, gridW, gridH, rng);
+        const built = buildComplexPlate(plan.shape, plan.count, gridW, gridH, rng, density);
         const bw = built.w, bh = built.h;
-        const stagger = (plan.row % 2) * gridW * 0.12;
-        const jx = (rng() - 0.5) * gridW * 0.24;
-        const jy = (rng() - 0.5) * gridH * 0.24;
-        const cx = clamp(PLAY_LEFT + plan.col * gridW + gridW / 2 + stagger + jx, 44 + bw / 2, 676 - bw / 2);
-        const cy = clamp(PLAY_TOP + plan.row * gridH + gridH / 2 + jy, PLAY_TOP + bh / 2, PLAY_BOTTOM - bh / 2);
+        // 复杂板尺寸已超过格宽：再按行错位 + 大抖动，让相邻板两层/三层互相压住。
+        const stagger = (plan.row % 2) * gridW * (0.26 + 0.12 * density);
+        const jx = (rng() - 0.5) * gridW * (0.26 + 0.22 * density);
+        const jy = (rng() - 0.5) * gridH * (0.24 + 0.20 * density);
+        const cx = clamp(PLAY_LEFT + plan.col * gridW + gridW / 2 + (plan.extra ? plan.dx * gridW : stagger + jx), 44 + bw / 2, 676 - bw / 2);
+        const cy = clamp(PLAY_TOP + plan.row * gridH + gridH / 2 + (plan.extra ? plan.dy * gridH : jy), PLAY_TOP + bh / 2, PLAY_BOTTOM - bh / 2);
         plate = {
           id: plateId,
           x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, cx: cx, cy: cy,
@@ -670,21 +763,22 @@
         };
         spots = built.anchors.map(function (a) { return { x: cx + a.x, y: cy + a.y }; });
       } else {
-        const size = plateSize(plan.shape, plan.count, gridW, gridH, rng);
+        const size = plateSize(plan.shape, plan.count, gridW, gridH, rng, density);
         const w = size.w;
         let h = size.h;
-        // 乱中有序：奇数行砖砌错位 + 每板随机抖动。
-        const stagger = (plan.row % 2) * gridW * 0.18;
-        const jitterX = (rng() - 0.5) * gridW * 0.12;
-        const jitterY = (rng() - 0.5) * gridH * 0.12;
-        let cx = PLAY_LEFT + plan.col * gridW + gridW / 2 + stagger + jitterX;
-        let cy = PLAY_TOP + plan.row * gridH + gridH / 2 + jitterY;
+        // 乱中有序：奇数行砖砌错位 + 每板随机抖动（越往后错位越大，叠压越深）。
+        const stagger = (plan.row % 2) * gridW * (0.24 + 0.14 * density);
+        const jitterX = (rng() - 0.5) * gridW * (0.16 + 0.18 * density);
+        const jitterY = (rng() - 0.5) * gridH * (0.16 + 0.18 * density);
+        let cx = PLAY_LEFT + plan.col * gridW + gridW / 2 + (plan.extra ? plan.dx * gridW : stagger + jitterX);
+        let cy = PLAY_TOP + plan.row * gridH + gridH / 2 + (plan.extra ? plan.dy * gridH : jitterY);
         // 夹紧到画布内，保证整块板（含边框）可见。
         cx = clamp(cx, 44 + w / 2, 676 - w / 2);
         const y0 = cy;
         let layout = plan.layout;
-        for (let attempt = 0; attempt < 26; attempt++) {
-          cy = clamp(y0, PLAY_TOP + h / 2, PLAY_BOTTOM - h / 2);
+        let nudge = 0;
+        for (let attempt = 0; attempt < 120; attempt++) {
+          cy = clamp(y0 + nudge, PLAY_TOP + h / 2, PLAY_BOTTOM - h / 2);
           plate = {
             id: plateId,
             x: cx - w / 2, y: cy - h / 2, w: w, h: h, cx: cx, cy: cy,
@@ -703,9 +797,14 @@
           }
           const canSwingSide = plan.shape !== 'plank' && plan.count !== 1;
           if (!canSwingSide || spots.every(function (sp) { return hingeInsideClip(plate, sp); })) break;
-          // 侧边悬挂会转出左右边界：把木板收矮成横板再重摆钉位（贴边列收窄了高度，避免垂下时被切掉一块）。
+          // 侧挂越界：优先把板往下挪（大板在顶行时转上去会探出上边界），挪到底仍不行再收矮。
+          if (nudge < gridH * 0.8) {
+            nudge += Math.max(10, gridH * 0.15);
+            continue;
+          }
           if (h <= 100) break;
           h = Math.max(100, Math.floor(h * 0.8));
+          nudge = 0;
         }
       }
       plates.push(plate);
@@ -814,23 +913,26 @@
         if (placedIce < specials.ice && !s.magnet) { s.ice = 3; placedIce++; }
       });
     }
-    if (specials.rope && Array.isArray(visibleRecipes)) {
+    if (specials.rope) {
       const pool = shuffled(visFixed.filter(function (s) { return !s.ice && !s.magnet; }), rng);
+      const isRecipe = Array.isArray(visibleRecipes);
       let linked = false;
       for (let a = 0; a < pool.length && !linked; a++) {
         for (let b = a + 1; b < pool.length; b++) {
           const s1 = pool[a], s2 = pool[b];
           if (s1.color !== s2.color) continue;
-          const pipSum = screwPip(s1) + screwPip(s2);
-          const fitsSomeRecipe = visibleRecipes.some(function (r) {
-            return r.needs && r.needs.some(function (nd) { return nd.color === s1.color && nd.need >= pipSum; });
-          });
-          if (fitsSomeRecipe) {
-            s1.linkId = 1;
-            s2.linkId = 1;
-            linked = true;
-            break;
+          if (isRecipe) {
+            // 配方模式：该颜色在某可见配方里至少要有 2 颗余量（两颗 pip=1 需成对入箱）
+            const pipSum = screwPip(s1) + screwPip(s2);
+            const fitsSomeRecipe = visibleRecipes.some(function (r) {
+              return r.needs && r.needs.some(function (nd) { return nd.color === s1.color && nd.need >= pipSum; });
+            });
+            if (!fitsSomeRecipe) continue;
           }
+          s1.linkId = 1;
+          s2.linkId = 1;
+          linked = true;
+          break;
         }
       }
     }
@@ -855,6 +957,7 @@
       hiddenBoxQueue: hiddenBoxQueue,
       quizRescueUsed: false,
       maxBufferUsed: 0,
+      showPips: rule === 'sum',
       moves: 0
     };
   }
@@ -967,15 +1070,15 @@
   }
 
   /**
-   * 星级评价（备选基础 2 格）：
-   * - 3 星：备选最高占用 ≤1 格；
-   * - 2 星：最高占用 2~3 格（含救赎扩格后用到 3 格）；
-   * - 1 星：最高占用 ≥4 格；
+   * 星级评价（备选基础 5 格）：
+   * - 3 星：备选最高占用 ≤2 格；
+   * - 2 星：最高占用 3~4 格（含救赎扩格后用到 5~6 格）；
+   * - 1 星：最高占用 ≥5 格；
    * - 用过救赎题最高 2 星。
    */
   function starRating(state) {
     const used = Number.isFinite(state.maxBufferUsed) ? state.maxBufferUsed : 0;
-    let stars = used <= 1 ? 3 : (used <= 3 ? 2 : 1);
+    let stars = used <= 2 ? 3 : (used <= 4 ? 2 : 1);
     if (state.quizRescueUsed) stars = Math.min(stars, 2);
     return stars;
   }
@@ -1024,8 +1127,44 @@
     return Math.max(0, entry.need - boxRecipeFilled(state, box, color));
   }
 
+  /**
+   * 绳系配对保护：同色绳系一对还没入箱时，最后一个还能同时放下两颗的配方箱要留给这一对；
+   * 单颗普通螺丝不能先占掉它，否则绳系对会被拆散导致死局。
+   */
+  function pendingLinkPairFor(state, color) {
+    const links = {};
+    state.screws.forEach(function (s) {
+      if (!s.linkId || s.color !== color) return;
+      if (s.state === 'toolbox' || s.state === 'removed') return;
+      links[s.linkId] = (links[s.linkId] || 0) + 1;
+    });
+    return Object.keys(links).some(function (k) { return links[k] >= 2; });
+  }
+
+  function boxReservedForLink(state, box, color) {
+    if (!pendingLinkPairFor(state, color)) return false;
+    if (state.rule === 'recipe') {
+      if (boxRecipeRemainingFor(state, box, color) < 2) return false;
+      const candidates = state.toolboxes.filter(function (b) {
+        return boxRecipeRemainingFor(state, b, color) >= 2;
+      });
+      return candidates.length <= 1;
+    }
+    if (state.rule === 'classic') {
+      if (!box || box.color !== color) return false;
+      // 纯色箱：空箱（0 颗）放进 1 颗后仍可再放绳系对；已有 1 颗时再放单颗就只剩 1 格，绳系对放不下。
+      if (box.slots.length !== 1) return false;
+      const candidates = state.toolboxes.filter(function (b) {
+        return b.color === color && b.slots.length <= 1;
+      });
+      return candidates.length <= 1;
+    }
+    return false;
+  }
+
   function boxAcceptsScrew(state, box, screw) {
     if (!box || !Array.isArray(box.recipe) || !box.recipe.length) return false;
+    if (!screw.linkId && boxReservedForLink(state, box, screw.color)) return false;
     return boxRecipeRemainingFor(state, box, screw.color) >= screwPip(screw);
   }
 
@@ -1066,7 +1205,9 @@
       return state.toolboxes.findIndex(function (box) { return boxAcceptsScrew(state, box, screw); });
     }
     return state.toolboxes.findIndex(function (box) {
-      return box.color === screw.color && box.slots.length < BOX_CAPACITY;
+      if (box.color !== screw.color || box.slots.length >= BOX_CAPACITY) return false;
+      if (!screw.linkId && boxReservedForLink(state, box, screw.color)) return false;
+      return true;
     });
   }
 
@@ -1144,7 +1285,7 @@
         if (screwId === null || screwId === undefined) continue;
         const screw = state.screws.find(function (s) { return s.id === screwId; });
         if (!screw || screw.state !== 'buffer') { state.buffer[slot] = null; continue; }
-        const boxIndex = state.toolboxes.findIndex(function (t) { return t.color === screw.color && t.slots.length < BOX_CAPACITY; });
+        const boxIndex = fittingBoxIndex(state, screw);
         if (boxIndex >= 0) {
           const box = state.toolboxes[boxIndex];
           state.buffer[slot] = null;
@@ -1580,13 +1721,13 @@
       });
       if (entries.length) {
         const e = entries[Math.floor(rand() * entries.length) % entries.length];
-        return makeNumberQuiz('配方箱里「' + colorNameForQuiz(e.color) + '」已放 ' + e.filled + ' 点，凑满它需要的 ' + e.need + ' 点还差几点？', e.rem, rand);
+        return makeNumberQuiz('配方箱里「' + colorNameForQuiz(e.color) + '」已放 ' + e.filled + ' 颗，凑满它需要的 ' + e.need + ' 颗还差几颗？', e.rem, rand);
       }
       if (live.length) {
         const box = live[Math.floor(rand() * live.length) % live.length];
         const total = box.recipe.reduce(function (a, n) { return a + n.need; }, 0);
         const parts = box.recipe.map(function (n) { return colorNameForQuiz(n.color) + ' ' + n.need; }).join(' + ');
-        return makeNumberQuiz('这个双色配方箱一共要凑多少点？（' + parts + '）', total, rand);
+        return makeNumberQuiz('这个混色配方箱一共要放几颗螺丝？（' + parts + '）', total, rand);
       }
       return makeNumberQuiz('简单算一算：3 + 4 等于多少？', 7, rand);
     }
@@ -1628,7 +1769,7 @@
     const rule = raw.rule === 'sum' ? 'sum' : (raw.rule === 'recipe' ? 'recipe' : 'classic');
     const target = rule === 'classic'
       ? 0
-      : clamp(Number.isFinite(raw.target) ? Math.floor(raw.target) : 6, 4, 9);
+      : (rule === 'recipe' ? 3 : clamp(Number.isFinite(raw.target) ? Math.floor(raw.target) : 6, 4, 9));
     const plates = raw.plates.filter(function (p) { return p && Number.isFinite(p.id); }).map(function (p) {
       const copy = Object.assign({}, p, { removed: !!p.removed, hidden: !!p.hidden });
       copy.angle = Number.isFinite(p.angle) ? p.angle : 0;
@@ -1702,6 +1843,7 @@
       boxQueue: Array.isArray(raw.boxQueue) ? raw.boxQueue.filter(function (c) { return typeof c === 'string'; }) : undefined,
       hiddenBoxQueue: Array.isArray(raw.hiddenBoxQueue) ? raw.hiddenBoxQueue.filter(function (c) { return typeof c === 'string'; }) : undefined,
       quizRescueUsed: !!raw.quizRescueUsed,
+      showPips: raw.showPips === true,
       maxBufferUsed: Number.isFinite(raw.maxBufferUsed) ? Math.max(0, Math.floor(raw.maxBufferUsed)) : 0,
       moves: Number.isFinite(raw.moves) ? Math.max(0, Math.floor(raw.moves)) : 0
     };
